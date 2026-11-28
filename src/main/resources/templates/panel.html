@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Panel')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
+
+            <div class="card vacio" th:if="${r.apiario() == null}">
+                <h2>Aún no tienes apiarios</h2>
+                <p>Crea tu primer apiario para empezar a registrar colmenas.</p>
+                <a class="btn btn-primario" th:if="${esAdmin}" th:href="@{/apiarios/nuevo}">+ Nuevo apiario</a>
+            </div>
+
+            <div th:if="${r.apiario() != null}">
+                <div class="page-head">
+                    <div>
+                        <div class="eyebrow">Tu apiario, de un vistazo</div>
+                        <h1>Panel de <span th:text="${r.apiario().nombre}">La Esperanza</span></h1>
+                        <p th:text="${r.apiario().municipio} + ', ' + ${r.apiario().departamento}">Rionegro, Antioquia</p>
+                    </div>
+                    <div class="acciones">
+                        <a class="btn" th:href="@{/apiarios/{id}(id=${r.apiario().id})}">Ver apiario</a>
+                        <a class="btn btn-primario" th:href="@{/revisiones/nueva}">Registrar revisión</a>
+                    </div>
+                </div>
+
+                <div class="grid g4">
+                    <div class="card kpi">
+                        <div class="titulo">Colmenas activas <span class="dot"></span></div>
+                        <div class="valor" th:text="${r.total()}">18</div>
+                        <small>En producción · <span th:text="${r.apiario().nombre}">La Esperanza</span></small>
+                    </div>
+                    <div class="card kpi">
+                        <div class="titulo">Colmenas sanas <span class="dot sana"></span></div>
+                        <div class="valor verde" th:text="${r.sanas()}">12</div>
+                        <small><span th:text="${r.porcentajeSanas()}">67</span> % de tu apiario</small>
+                    </div>
+                    <div class="card kpi">
+                        <div class="titulo">Requieren atención <span class="dot riesgo"></span></div>
+                        <div class="valor rojo" th:text="${r.revisar() + r.riesgo() + r.sinRevisar()}">4</div>
+                        <small><span th:text="${r.revisar()}">3</span> por revisar · <span th:text="${r.riesgo()}">1</span> en riesgo · <span th:text="${r.sinRevisar()}">2</span> sin revisar</small>
+                    </div>
+                    <div class="card kpi">
+                        <div class="titulo">Kilos (últimos 30 días) <span class="dot"></span></div>
+                        <div class="valor"><span th:text="${r.kilos30().stripTrailingZeros().toPlainString()}">293</span> kg</div>
+                        <small>Suma de las cosechas del apiario</small>
+                    </div>
+                </div>
+
+                <div class="grid g-panel">
+
+                    <div class="card">
+                        <h2>El pulso de tus colmenas</h2>
+                        <p class="muted" style="margin:0">Toca una colmena para ver su ficha.</p>
+                        <div class="panal">
+                            <div class="hex-fila" th:each="fila : ${r.filas()}">
+                                <a class="hexw" th:each="c : ${fila}"
+                                   th:classappend="${r.seleccionada() != null and r.seleccionada().id == c.id} ? 'sel'"
+                                   th:href="@{/panel(apiario=${r.apiario().id}, colmena=${c.id})}">
+                                    <span class="hex" th:classappend="${c.claseEstado}">
+                                        <span th:text="${c.codigo}">C-01</span>
+                                        <small th:if="${r.seleccionada() != null and r.seleccionada().id == c.id}">Elegida</small>
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="leyenda">
+                            <span><i class="dot sana"></i> Sana · <b th:text="${r.sanas()}">12</b></span>
+                            <span><i class="dot revisar"></i> Revisar · <b th:text="${r.revisar()}">3</b></span>
+                            <span><i class="dot riesgo"></i> En riesgo · <b th:text="${r.riesgo()}">1</b></span>
+                            <span><i class="dot sinrev"></i> Sin revisar +15 d · <b th:text="${r.sinRevisar()}">2</b></span>
+                        </div>
+                        <p class="vacio" th:if="${r.total() == 0}">Este apiario todavía no tiene colmenas.
+                            <a th:href="@{/colmenas/nueva(apiario=${r.apiario().id})}">Agregar la primera</a></p>
+                    </div>
+
+                    <div class="card" th:if="${r.seleccionada() != null}">
+                        <div class="eyebrow">Colmena seleccionada</div>
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                            <h1 th:text="${r.seleccionada().codigo}">C-08</h1>
+                            <span class="pill" th:classappend="${r.seleccionada().claseEstado}" th:text="${r.seleccionada().estadoTexto}">Sana</span>
+                        </div>
+                        <dl class="datos">
+                            <dt>Última revisión</dt>
+                            <dd th:text="${r.seleccionada().ultimaRevision != null ? #temporals.format(r.seleccionada().ultimaRevision, 'dd MMM yyyy') : 'Sin revisiones'}">22 nov 2026</dd>
+                            <dt>Reina</dt>
+                            <dd th:text="${r.seleccionada().reinaTexto}">Presente</dd>
+                            <dt>Plagas</dt>
+                            <dd th:text="${r.seleccionada().plagasTexto}">Sin presencia</dd>
+                            <dt>Producción (30 días)</dt>
+                            <dd><span th:text="${r.kilosSeleccionada().stripTrailingZeros().toPlainString()}">37</span> kg</dd>
+                        </dl>
+                        <div class="acciones">
+                            <a class="btn" th:href="@{/revisiones/nueva(colmena=${r.seleccionada().id})}">Registrar revisión</a>
+                            <a class="btn btn-primario" th:href="@{/cosechas/nueva(colmena=${r.seleccionada().id})}">Registrar cosecha</a>
+                        </div>
+                        <p style="margin-bottom:0"><a th:href="@{/colmenas/{id}(id=${r.seleccionada().id})}">Ver ficha completa →</a></p>
+                    </div>
+                    <div class="card" th:if="${r.seleccionada() == null}">
+                        <div class="eyebrow">Colmena seleccionada</div>
+                        <h2>Empieza con tu primera colmena</h2>
+                        <p class="muted">Cuando agregues colmenas, aquí verás la ficha de la que elijas en el mapa.</p>
+                        <a class="btn btn-primario" th:href="@{/colmenas/nueva(apiario=${r.apiario().id})}">+ Nueva colmena</a>
+                    </div>
+                </div>
+
+                <div class="grid g-panel">
+
+                    <div class="card">
+                        <h2>Cada cosecha cuenta</h2>
+                        <p class="muted" style="margin:0 0 6px">Kilos por cosecha · últimas 6</p>
+                        <div class="vacio" th:if="${#lists.isEmpty(r.barras())}">Aún no hay cosechas registradas.</div>
+                        <div th:unless="${#lists.isEmpty(r.barras())}">
+                            <div class="barras">
+                                <div class="col" th:each="b : ${r.barras()}">
+                                    <span th:text="${b.kg().stripTrailingZeros().toPlainString()} + ' kg'">170 kg</span>
+                                    <div class="b" th:style="'height:' + ${b.porcentaje()} + '%'"></div>
+                                </div>
+                            </div>
+                            <div class="barras-pie">
+                                <span th:each="b : ${r.barras()}" th:text="${#temporals.format(b.fecha(), 'dd MMM')}">15 nov</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>Hoy necesitan de ti</h2>
+                        <p class="muted" style="margin:0 0 6px">Prioriza una visita a estas colmenas.</p>
+                        <div class="vacio" th:if="${#lists.isEmpty(r.pendientes())}">Todas tus colmenas están al día.</div>
+                        <div class="lista-alertas">
+                            <div class="item" th:each="c : ${r.pendientes()}">
+                                <div class="barra" th:classappend="${c.claseEstado}"></div>
+                                <a th:href="@{/colmenas/{id}(id=${c.id})}"><strong th:text="${c.codigo}">C-07</strong><span th:text="${c.motivo}">En riesgo</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

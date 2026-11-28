@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lotes')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">Origen que se puede comprobar</div>
+                    <h1>Lotes de miel</h1>
+                    <p>Cada lote tiene un código QR que cuenta de dónde viene tu miel.</p>
+                </div>
+                <div class="acciones">
+                    <a class="btn btn-primario" th:href="@{/lotes/excel}">⬇ Descargar Excel</a>
+                </div>
+            </div>
+
+            <div class="card soft" th:if="${!#lists.isEmpty(sinLote)}" style="margin-bottom:20px">
+                <h3>Cosechas listas para convertirse en lote</h3>
+                <div class="lista-alertas">
+                    <div class="item" th:each="c : ${sinLote}" style="align-items:center;justify-content:space-between">
+                        <span><strong th:text="${c.codigo}">COS-024</strong>
+                            <span><span th:text="${c.apiario.nombre}">La Esperanza</span> · <span th:text="${c.pesoKg.stripTrailingZeros().toPlainString()}">18</span> kg</span></span>
+                        <form th:action="@{/lotes/crear}" method="post" class="acciones">
+                            <input type="hidden" name="cosechaId" th:value="${c.id}">
+                            <input type="number" name="frascos" min="1" th:value="${c.pesoKg.intValue() * 2}" style="width:90px" aria-label="Frascos">
+                            <input type="hidden" name="gramos" value="500">
+                            <button type="submit" class="btn btn-primario btn-mini">Crear lote</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <p class="vacio" th:if="${#lists.isEmpty(lotes)}">Todavía no hay lotes creados.</p>
+                <table class="tabla" th:unless="${#lists.isEmpty(lotes)}">
+                    <thead><tr><th>Lote</th><th>Cosecha</th><th>Apiario</th><th>Frascos</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="l : ${lotes}">
+                        <td><b th:text="${l.codigo}">M-2026-024</b></td>
+                        <td th:text="${l.cosecha.codigo}">COS-024</td>
+                        <td th:text="${l.cosecha.apiario.nombre}">La Esperanza</td>
+                        <td><span th:text="${l.frascos}">36</span> × <span th:text="${l.gramosPorFrasco}">500</span> g</td>
+                        <td><span class="pill" th:text="${l.estado}">Disponible</span></td>
+                        <td class="acciones-celda"><a th:href="@{/lotes/{id}(id=${l.id})}">Ver lote →</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

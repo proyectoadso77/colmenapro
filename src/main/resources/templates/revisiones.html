@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Revisiones')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">Cuidado constante</div>
+                    <h1>Revisiones</h1>
+                    <p>Las visitas a tus colmenas. Filtra por colmena, estado o fechas.</p>
+                </div>
+                <div class="acciones">
+                    <a class="btn btn-primario" th:href="@{/revisiones/nueva}">+ Registrar revisión</a>
+                </div>
+            </div>
+            <!-- Filtro multicriterio: se envía por GET y cada campo vacío no filtra -->
+            <form class="card filtros" th:action="@{/revisiones}" th:object="${filtro}" method="get">
+                <div class="campo" th:if="${#lists.size(listaApiarios) > 1}">
+                    <label for="f-apiario">Apiario</label>
+                    <select id="f-apiario" th:field="*{apiario}">
+                        <option value="">Todos</option>
+                        <option th:each="a : ${listaApiarios}" th:value="${a.id}" th:text="${a.nombre}">La Esperanza</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="f-colmena">Colmena</label>
+                    <select id="f-colmena" th:field="*{colmena}">
+                        <option value="">Todas</option>
+                        <option th:each="c : ${colmenasFiltro}" th:value="${c.id}"
+                                th:text="${c.codigo} + ' · ' + ${c.apiario.nombre}">C-08 · La Esperanza</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="f-estado">Estado</label>
+                    <select id="f-estado" th:field="*{estado}">
+                        <option value="">Todos</option>
+                        <option value="SANA">Sana</option>
+                        <option value="REVISAR">Revisar</option>
+                        <option value="RIESGO">En riesgo</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="f-desde">Desde</label>
+                    <input type="date" id="f-desde" th:field="*{desde}">
+                </div>
+                <div class="campo">
+                    <label for="f-hasta">Hasta</label>
+                    <input type="date" id="f-hasta" th:field="*{hasta}">
+                </div>
+                <div class="acciones filtros-botones">
+                    <button type="submit" class="btn btn-primario">Filtrar</button>
+                    <a class="btn" th:href="@{/revisiones}">Limpiar</a>
+                </div>
+            </form>
+
+            <div class="card">
+                <p class="muted resultado-filtro" th:if="${filtro.activo}">
+                    <span th:text="${#lists.size(revisiones)}">4</span> revisiones cumplen el filtro.
+                </p>
+                <p class="muted resultado-filtro" th:unless="${filtro.activo}">Mostrando las últimas 30 revisiones. Usa el filtro para buscar más atrás.</p>
+                <p class="vacio" th:if="${#lists.isEmpty(revisiones) and filtro.activo}">Ninguna revisión cumple el filtro.</p>
+                <p class="vacio" th:if="${#lists.isEmpty(revisiones) and !filtro.activo}">Todavía no hay revisiones registradas.</p>
+                <table class="tabla" th:unless="${#lists.isEmpty(revisiones)}">
+                    <thead><tr><th>Fecha</th><th>Apiario</th><th>Colmena</th><th>Estado</th><th>Notas</th></tr></thead>
+                    <tbody>
+                    <tr th:each="v : ${revisiones}">
+                        <td th:text="${#temporals.format(v.fecha, 'dd MMM yyyy')}">22 nov 2026</td>
+                        <td th:text="${v.colmena.apiario.nombre}">La Esperanza</td>
+                        <td><a th:href="@{/colmenas/{id}(id=${v.colmena.id})}" th:text="${v.colmena.codigo}">C-08</a></td>
+                        <td><span class="pill" th:classappend="${v.claseEstado}" th:text="${v.estadoTexto}">Sana</span></td>
+                        <td th:text="${v.notas}">Reina presente.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

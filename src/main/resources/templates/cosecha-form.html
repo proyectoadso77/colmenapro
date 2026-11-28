@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar cosecha')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">Cosechas / Nueva</div>
+                    <h1>Registrar cosecha</h1>
+                    <p>Anota lo que dio tu colmena. Después podrás crear su lote con QR.</p>
+                </div>
+            </div>
+            <form class="card" th:action="@{/cosechas/guardar}" th:object="${cosecha}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <div class="form-grid">
+                    <div class="campo">
+                        <label for="colmena">Colmena</label>
+                        <select id="colmena" th:field="*{colmena.id}">
+                            <option value="">Selecciona una colmena…</option>
+                            <option th:each="c : ${colmenas}" th:value="${c.id}" th:text="${c.apiario.nombre} + ' · ' + ${c.codigo}">La Esperanza · C-08</option>
+                        </select>
+                        <span class="error-campo" th:if="${#fields.hasErrors('colmena')}" th:errors="*{colmena}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="fecha">Fecha de cosecha</label>
+                        <input type="date" id="fecha" th:field="*{fecha}">
+                        <span class="error-campo" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="pesoKg">Peso (kg)</label>
+                        <input type="number" step="0.1" min="0.1" id="pesoKg" th:field="*{pesoKg}">
+                        <span class="error-campo" th:if="${#fields.hasErrors('pesoKg')}" th:errors="*{pesoKg}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="humedad">Humedad (%)</label>
+                        <input type="number" step="0.1" id="humedad" th:field="*{humedad}">
+                        <span class="error-campo" th:if="${#fields.hasErrors('humedad')}" th:errors="*{humedad}"></span>
+                    </div>
+                    <div class="campo ancho">
+                        <label for="tipoMiel">Tipo de miel</label>
+                        <input type="text" id="tipoMiel" th:field="*{tipoMiel}" placeholder="Multifloral">
+                    </div>
+                    <div class="campo ancho">
+                        <label for="observaciones">Observaciones</label>
+                        <textarea id="observaciones" th:field="*{observaciones}"></textarea>
+                    </div>
+                </div>
+                <div class="barra-form">
+                    <a class="btn" th:href="@{/cosechas}">Cancelar</a>
+                    <button type="submit" class="btn btn-primario">Guardar cosecha</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+</body>
+</html>

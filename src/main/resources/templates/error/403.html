@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sin permiso')}"></head>
+<body>
+<div class="origen-pagina">
+    <div class="card vacio">
+        <h1>No tienes permiso</h1>
+        <p>Esta acción es solo para administradores.</p>
+        <a class="btn btn-primario" th:href="@{/panel}">Volver al panel</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body>
+<div class="login">
+    <div class="login-izq">
+        <a class="brand" th:href="@{/}"><img class="brand-logo" th:src="@{/img/logo.png}" alt="ColmenaPro"><span class="brand-name">ColmenaPro</span></a>
+        <div class="login-texto">
+            <div class="eyebrow">Hecho para la apicultura colombiana</div>
+            <h1>Todo lo que cuidas, en una sola colmena.</h1>
+            <p>De la primera revisión a la última venta. Más claridad para ti. Más futuro para tu apiario.</p>
+        </div>
+    </div>
+    <div class="login-der">
+        <div class="login-caja card">
+            <div class="eyebrow">Qué bueno tenerte aquí</div>
+            <h1 style="font-size:32px">Vuelve a tu colmena</h1>
+            <p class="muted">Ingresa y sigue cuidando lo que crece contigo.</p>
+
+            <div class="aviso error" th:if="${param.error}">Usuario o contraseña incorrectos.</div>
+            <div class="aviso ok" th:if="${param.logout}">Cerraste sesión correctamente.</div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="campo">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" name="username" autofocus required>
+                </div>
+                <div class="campo">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primario" style="width:100%;margin-top:6px">Entrar a mi apiario →</button>
+            </form>
+            <p style="margin-bottom:0"><a th:href="@{/}">← Volver al inicio</a></p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

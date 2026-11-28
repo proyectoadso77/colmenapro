@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('No se pudo completar')}"></head>
+<body>
+<div class="origen-pagina">
+    <div class="card vacio">
+        <h1>No se pudo completar la acción</h1>
+        <p th:text="${mensaje}">Mensaje del error.</p>
+        <div class="acciones" style="justify-content:center">
+            <a class="btn" href="javascript:history.back()">← Volver</a>
+            <a class="btn btn-primario" th:href="@{/panel}">Ir al panel</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

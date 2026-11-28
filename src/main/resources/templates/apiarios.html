@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Apiarios')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">Tus lugares de origen</div>
+                    <h1>Apiarios</h1>
+                    <p>Cada apiario, una misma forma de cuidar la miel.</p>
+                </div>
+                <div class="acciones">
+                    <a class="btn btn-primario" th:if="${esAdmin}" th:href="@{/apiarios/nuevo}">+ Nuevo apiario</a>
+                </div>
+            </div>
+
+            <div class="grid g3">
+                <div class="card kpi"><div class="titulo">Apiarios registrados</div>
+                    <div class="valor" th:text="${#lists.size(l.tarjetas())}">2</div></div>
+                <div class="card kpi"><div class="titulo">Colmenas activas · total</div>
+                    <div class="valor" th:text="${l.totalColmenas()}">30</div></div>
+                <div class="card kpi"><div class="titulo">Producción (30 días) · total</div>
+                    <div class="valor"><span th:text="${l.kilosTotal().stripTrailingZeros().toPlainString()}">467</span> kg</div></div>
+            </div>
+
+            <div class="card vacio" th:if="${#lists.isEmpty(l.tarjetas())}">Todavía no hay apiarios registrados.</div>
+
+            <div class="grid g2">
+                <div class="card" th:each="t : ${l.tarjetas()}">
+                    <div class="eyebrow">Apiario</div>
+                    <h2 th:text="${t.apiario().nombre}">La Esperanza</h2>
+                    <p class="muted" th:text="${t.apiario().municipio} + ', ' + ${t.apiario().departamento}">Rionegro, Antioquia</p>
+                    <div class="card" style="background:var(--cream);display:flex;justify-content:space-between;margin:14px 0">
+                        <div><b style="font-size:28px;font-family:'Space Grotesk'" th:text="${t.total()}">18</b> <span class="muted">colmenas</span></div>
+                        <div><b style="font-size:28px;font-family:'Space Grotesk'" th:text="${t.kilos30().stripTrailingZeros().toPlainString()} + ' kg'">293 kg</b> <span class="muted">en 30 días</span></div>
+                    </div>
+                    <p class="muted"><span th:text="${t.sanas()}">12</span> sanas · <span th:text="${t.atencion()}">4</span> atención · <span th:text="${t.sinRevisar()}">2</span> sin revisar</p>
+                    <div class="acciones">
+                        <a class="btn btn-primario" th:href="@{/apiarios/{id}(id=${t.apiario().id})}">Ver apiario →</a>
+                        <a class="btn" th:if="${esAdmin}" th:href="@{/apiarios/editar/{id}(id=${t.apiario().id})}">Editar</a>
+                        <form th:if="${esAdmin}" th:action="@{/apiarios/eliminar/{id}(id=${t.apiario().id})}" method="post"
+                              onsubmit="return confirm('¿Eliminar este apiario?')">
+                            <button type="submit" class="btn btn-peligro">Eliminar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <p class="muted">Las colmenas sin revisión por más de 15 días se muestran en gris.</p>
+        </main>
+    </div>
+</div>
+</body>
+</html>

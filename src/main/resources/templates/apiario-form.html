@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Apiario')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">Apiarios / <span th:text="${apiario.id == null ? 'Nuevo' : 'Editar'}">Nuevo</span></div>
+                    <h1 th:text="${apiario.id == null ? 'Nuevo apiario' : 'Editar apiario'}">Nuevo apiario</h1>
+                </div>
+            </div>
+            <form class="card" th:action="@{/apiarios/guardar}" th:object="${apiario}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{fechaCreacion}">
+                <div class="form-grid">
+                    <div class="campo">
+                        <label for="nombre">Nombre del apiario</label>
+                        <input type="text" id="nombre" th:field="*{nombre}">
+                        <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="municipio">Municipio</label>
+                        <input type="text" id="municipio" th:field="*{municipio}">
+                        <span class="error-campo" th:if="${#fields.hasErrors('municipio')}" th:errors="*{municipio}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="departamento">Departamento</label>
+                        <input type="text" id="departamento" th:field="*{departamento}">
+                    </div>
+                    <div class="campo">
+                        <label for="vereda">Vereda o sector</label>
+                        <input type="text" id="vereda" th:field="*{vereda}">
+                    </div>
+                    <div class="campo">
+                        <label for="altitud">Altitud (m s. n. m.)</label>
+                        <input type="number" id="altitud" th:field="*{altitud}">
+                        <span class="error-campo" th:if="${#fields.hasErrors('altitud')}" th:errors="*{altitud}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="floracion">Floración</label>
+                        <input type="text" id="floracion" th:field="*{floracion}">
+                    </div>
+                    <div class="campo ancho">
+                        <label for="responsable">Responsable</label>
+                        <input type="text" id="responsable" th:field="*{responsable}">
+                    </div>
+                </div>
+                <div class="barra-form">
+                    <a class="btn" th:href="@{/apiarios}">Cancelar</a>
+                    <button type="submit" class="btn btn-primario">Guardar apiario</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+</body>
+</html>

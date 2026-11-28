@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cosechas')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">De tu apiario a tu mesa</div>
+                    <h1>Cosechas</h1>
+                    <p>Cada cosecha registrada es el primer paso de un lote con origen.</p>
+                </div>
+                <div class="acciones">
+                    <a class="btn btn-primario" th:href="@{/cosechas/nueva}">+ Registrar cosecha</a>
+                </div>
+            </div>
+
+            <div class="grid g3">
+                <div class="card kpi"><div class="titulo">Kilos (últimos 30 días)</div>
+                    <div class="valor"><span th:text="${kilos30.stripTrailingZeros().toPlainString()}">293</span> kg</div></div>
+                <div class="card kpi"><div class="titulo">Cosechas sin lote</div>
+                    <div class="valor" th:text="${cantidadSinLote}">1</div>
+                    <small><span th:text="${kilosSinLote.stripTrailingZeros().toPlainString()}">18</span> kg pendientes</small></div>
+                <div class="card soft" th:if="${ultimaSinLote != null}">
+                    <h3>Tu última cosecha está lista</h3>
+                    <p><span th:text="${ultimaSinLote.codigo}">COS-024</span> · <span th:text="${ultimaSinLote.pesoKg.stripTrailingZeros().toPlainString()}">18</span> kg. Conviértela en un lote con código QR.</p>
+                    <form th:action="@{/lotes/crear}" method="post" class="acciones">
+                        <input type="hidden" name="cosechaId" th:value="${ultimaSinLote.id}">
+                        <input type="hidden" name="frascos" th:value="${ultimaSinLote.pesoKg.intValue() * 2}">
+                        <input type="hidden" name="gramos" value="500">
+                        <button type="submit" class="btn btn-primario">Crear lote →</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Filtro multicriterio: se envía por GET y cada campo vacío no filtra -->
+            <form class="card filtros" th:action="@{/cosechas}" th:object="${filtro}" method="get">
+                <div class="campo" th:if="${#lists.size(listaApiarios) > 1}">
+                    <label for="f-apiario">Apiario</label>
+                    <select id="f-apiario" th:field="*{apiario}">
+                        <option value="">Todos</option>
+                        <option th:each="a : ${listaApiarios}" th:value="${a.id}" th:text="${a.nombre}">La Esperanza</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="f-colmena">Colmena</label>
+                    <select id="f-colmena" th:field="*{colmena}">
+                        <option value="">Todas</option>
+                        <option th:each="c : ${colmenasFiltro}" th:value="${c.id}"
+                                th:text="${c.codigo} + ' · ' + ${c.apiario.nombre}">C-08 · La Esperanza</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="f-desde">Desde</label>
+                    <input type="date" id="f-desde" th:field="*{desde}">
+                </div>
+                <div class="campo">
+                    <label for="f-hasta">Hasta</label>
+                    <input type="date" id="f-hasta" th:field="*{hasta}">
+                </div>
+                <div class="campo">
+                    <label for="f-tipo">Tipo de miel</label>
+                    <select id="f-tipo" th:field="*{tipoMiel}">
+                        <option value="">Todos</option>
+                        <option th:each="t : ${tiposMiel}" th:value="${t}" th:text="${t}">Multifloral</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label for="f-lote">Lote</label>
+                    <select id="f-lote" th:field="*{sinLote}">
+                        <option value="">Todas</option>
+                        <option value="true">Sin lote</option>
+                        <option value="false">Con lote</option>
+                    </select>
+                </div>
+                <div class="acciones filtros-botones">
+                    <button type="submit" class="btn btn-primario">Filtrar</button>
+                    <a class="btn" th:href="@{/cosechas}">Limpiar</a>
+                </div>
+            </form>
+
+            <div class="card">
+                <p class="muted resultado-filtro" th:if="${filtro.activo}">
+                    <span th:text="${#lists.size(cosechas)}">2</span> de <span th:text="${totalCosechas}">3</span> cosechas
+                    cumplen el filtro · <span th:text="${kilosFiltro.stripTrailingZeros().toPlainString()}">123</span> kg en total.
+                </p>
+                <p class="vacio" th:if="${#lists.isEmpty(cosechas) and filtro.activo}">Ninguna cosecha cumple el filtro.</p>
+                <p class="vacio" th:if="${#lists.isEmpty(cosechas) and !filtro.activo}">Todavía no hay cosechas registradas.</p>
+                <table class="tabla" th:unless="${#lists.isEmpty(cosechas)}">
+                    <thead><tr><th>Código</th><th>Fecha</th><th>Apiario</th><th>Colmena</th><th>Peso</th><th>Lote</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${cosechas}">
+                        <td><b th:text="${c.codigo}">COS-024</b></td>
+                        <td th:text="${#temporals.format(c.fecha, 'dd MMM yyyy')}">24 nov 2026</td>
+                        <td th:text="${c.apiario.nombre}">La Esperanza</td>
+                        <td><a th:href="@{/colmenas/{id}(id=${c.colmena.id})}" th:text="${c.colmena.codigo}">C-08</a></td>
+                        <td th:text="${c.pesoKg.stripTrailingZeros().toPlainString()} + ' kg'">18 kg</td>
+                        <td><a th:if="${c.lote != null}" th:href="@{/lotes/{id}(id=${c.lote.id})}" th:text="${c.lote.codigo}">M-2026-024</a>
+                            <span th:if="${c.lote == null}" class="pill revisar">Sin lote</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

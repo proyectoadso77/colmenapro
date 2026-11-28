@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · ColmenaPro'">ColmenaPro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/img/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<aside th:fragment="sidebar(activo)" class="sidebar">
+    <a class="brand" th:href="@{/panel}"><img class="brand-logo" th:src="@{/img/logo.png}" alt="ColmenaPro"><span class="brand-name">ColmenaPro</span></a>
+    <div class="brand-sub">Tu campo, en equilibrio</div>
+    <a class="nav-item" th:href="@{/}">Inicio</a>
+    <div class="nav-title">Gestión apícola</div>
+    <a class="nav-item" th:classappend="${activo == 'panel'} ? 'active'" th:href="@{/panel}">Panel</a>
+    <a class="nav-item" th:classappend="${activo == 'apiarios'} ? 'active'" th:href="@{/apiarios}">Apiarios</a>
+    <a class="nav-item" th:classappend="${activo == 'revisiones'} ? 'active'" th:href="@{/revisiones}">Revisiones</a>
+    <a class="nav-item" th:classappend="${activo == 'cosechas'} ? 'active'" th:href="@{/cosechas}">Cosechas</a>
+    <a class="nav-item" th:classappend="${activo == 'lotes'} ? 'active'" th:href="@{/lotes}">Lotes</a>
+    <span class="nav-item off">Ventas <small>Etapa 3</small></span>
+    <span class="nav-item off">Clientes <small>Etapa 3</small></span>
+    <span class="nav-item off">Costos <small>Etapa 3</small></span>
+    <div class="side-note">
+        <strong>Cultivemos juntos</strong>
+        Cada dato cuida tu próxima cosecha.
+    </div>
+</aside>
+
+<header th:fragment="topbar" class="topbar">
+    <a class="btn btn-mini" th:href="@{/}">← Inicio</a>
+    <select th:if="${#lists.size(listaApiarios) > 1}" onchange="if (this.value) location.href='/apiarios/' + this.value" aria-label="Apiario">
+        <option value="">Ir a un apiario…</option>
+        <option th:each="a : ${listaApiarios}" th:value="${a.id}" th:text="${a.nombre}">La Esperanza</option>
+    </select>
+    <span class="apiario-actual" th:if="${#lists.size(listaApiarios) == 1}" th:text="${listaApiarios[0].nombre}">La Esperanza</span>
+    <div class="spacer"></div>
+    <div class="usuario">
+        <strong th:text="${usuario}">admin</strong>
+        <span th:text="${rolTexto}">Administrador</span>
+    </div>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn btn-mini">Cerrar sesión</button>
+    </form>
+</header>
+
+<div th:fragment="avisos">
+    <div class="aviso ok" th:if="${ok}" th:text="${ok}">Guardado.</div>
+    <div class="aviso error" th:if="${error}" th:text="${error}">Error.</div>
+</div>
+
+</body>
+</html>

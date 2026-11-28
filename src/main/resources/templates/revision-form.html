@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrar revisión')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">Revisiones / Nueva</div>
+                    <h1>Registrar revisión</h1>
+                    <p>Lo que anotas hoy cuida la cosecha de mañana.</p>
+                </div>
+            </div>
+            <form class="card" th:action="@{/revisiones/guardar}" th:object="${revision}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <div class="form-grid">
+                    <div class="campo">
+                        <label for="colmena">Colmena</label>
+                        <select id="colmena" th:field="*{colmena.id}">
+                            <option value="">Selecciona una colmena…</option>
+                            <option th:each="c : ${colmenas}" th:value="${c.id}" th:text="${c.apiario.nombre} + ' · ' + ${c.codigo}">La Esperanza · C-08</option>
+                        </select>
+                        <span class="error-campo" th:if="${#fields.hasErrors('colmena')}" th:errors="*{colmena}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="fecha">Fecha</label>
+                        <input type="date" id="fecha" th:field="*{fecha}">
+                        <span class="error-campo" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></span>
+                    </div>
+                    <div class="campo ancho">
+                        <label>¿Cómo encontraste la colmena?</label>
+                        <div class="estados">
+                            <label class="sana"><input type="radio" th:field="*{estado}" value="SANA"> Sana</label>
+                            <label class="revisar"><input type="radio" th:field="*{estado}" value="REVISAR"> Revisar</label>
+                            <label class="riesgo"><input type="radio" th:field="*{estado}" value="RIESGO"> En riesgo</label>
+                        </div>
+                        <span class="error-campo" th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="reinaPresente">Reina</label>
+                        <select id="reinaPresente" th:field="*{reinaPresente}">
+                            <option value="true">Presente</option>
+                            <option value="false">No se vio</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="plagas">Plagas observadas</label>
+                        <input type="text" id="plagas" th:field="*{plagas}" placeholder="Ej.: varroa">
+                    </div>
+                    <div class="campo ancho">
+                        <label for="tratamiento">Tratamiento aplicado</label>
+                        <input type="text" id="tratamiento" th:field="*{tratamiento}">
+                    </div>
+                    <div class="campo ancho">
+                        <label for="notas">Notas</label>
+                        <textarea id="notas" th:field="*{notas}"></textarea>
+                    </div>
+                </div>
+                <div class="barra-form">
+                    <a class="btn" th:href="@{/revisiones}">Cancelar</a>
+                    <button type="submit" class="btn btn-primario">Guardar revisión</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+</body>
+</html>

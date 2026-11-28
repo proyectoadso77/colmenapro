@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Origen de tu miel')}"></head>
+<body>
+<div class="origen-pagina">
+    <a class="brand" th:href="@{/}" style="margin-bottom:18px"><img class="brand-logo" th:src="@{/img/logo.png}" alt="ColmenaPro"><span class="brand-name">ColmenaPro</span></a>
+
+    <div class="card vacio" th:if="${lote == null}">
+        <h2>No encontramos este lote</h2>
+        <p>Revisa que el código de la etiqueta esté completo.</p>
+    </div>
+
+    <div th:if="${lote != null}">
+        <div class="origen-hero">
+            <div>
+                <div class="eyebrow" style="color:#E8D9B5">Conoce el origen de tu miel</div>
+                <h1>Miel de <span th:text="${lote.cosecha.apiario.nombre}">La Esperanza</span></h1>
+                <p th:text="${lote.cosecha.apiario.municipio} + ', ' + ${lote.cosecha.apiario.departamento}">Rionegro, Antioquia</p>
+                <span class="sello">✓ Origen registrado</span>
+            </div>
+            <div class="origen-codigo">
+                <span class="muted">Lote</span>
+                <strong th:text="${lote.codigo}">M-2026-024</strong>
+                <span class="muted">Cosechado el</span>
+                <strong th:text="${#temporals.format(lote.cosecha.fecha, 'dd MMM yyyy')}">24 nov 2026</strong>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+            <h2>Del apiario a tu mesa</h2>
+            <div class="pasos" style="margin-top:14px">
+                <div class="paso"><b>1 · Colmena</b><br><small th:text="${lote.cosecha.colmena.codigo}">C-08</small></div>
+                <div class="paso"><b>2 · Cosecha</b><br><small th:text="${lote.cosecha.codigo}">COS-024</small></div>
+                <div class="paso"><b>3 · Lote</b><br><small th:text="${lote.frascos} + ' frascos de ' + ${lote.gramosPorFrasco} + ' g'">36 frascos</small></div>
+                <div class="paso"><b>4 · Tu mesa</b><br><small>Miel con origen</small></div>
+            </div>
+            <dl class="datos">
+                <dt>Tipo de miel</dt><dd th:text="${lote.cosecha.tipoMiel != null ? lote.cosecha.tipoMiel : '—'}">Multifloral</dd>
+                <dt>Floración</dt><dd th:text="${lote.cosecha.apiario.floracion != null ? lote.cosecha.apiario.floracion : '—'}">Multifloral andina</dd>
+                <dt>Responsable</dt><dd th:text="${lote.cosecha.apiario.responsable != null ? lote.cosecha.apiario.responsable : '—'}">Ana María López</dd>
+            </dl>
+            <p class="muted" style="font-size:13px;margin-bottom:0">Origen registrado por la apicultora. El sello no equivale a una certificación sanitaria.</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

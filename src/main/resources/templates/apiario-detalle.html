@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${apiario.nombre})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow"><a th:href="@{/apiarios}">Apiarios</a> / <span th:text="${apiario.nombre}">La Esperanza</span></div>
+                    <h1 th:text="${apiario.nombre}">La Esperanza</h1>
+                    <p><span th:text="${apiario.municipio} + ', ' + ${apiario.departamento}">Rionegro, Antioquia</span>
+                        <span th:if="${apiario.altitud != null}"> · <span th:text="${apiario.altitud}">2125</span> m s. n. m.</span>
+                        <span th:if="${apiario.responsable != null}"> · Responsable: <span th:text="${apiario.responsable}">Ana María López</span></span></p>
+                </div>
+                <div class="acciones">
+                    <a class="btn" th:href="@{/colmenas/nueva(apiario=${apiario.id})}">+ Nueva colmena</a>
+                    <a class="btn btn-primario" th:href="@{/revisiones/nueva}">Registrar revisión</a>
+                </div>
+            </div>
+
+            <div class="grid g-panel">
+                <div class="card">
+                    <h2>El pulso de tus colmenas</h2>
+                    <div class="panal">
+                        <div class="hex-fila" th:each="fila : ${r.filas()}">
+                            <a class="hexw" th:each="c : ${fila}" th:href="@{/colmenas/{id}(id=${c.id})}">
+                                <span class="hex" th:classappend="${c.claseEstado}"><span th:text="${c.codigo}">C-01</span></span>
+                            </a>
+                        </div>
+                    </div>
+                    <p class="vacio" th:if="${r.total() == 0}">Este apiario todavía no tiene colmenas.</p>
+                    <div class="leyenda">
+                        <span><i class="dot sana"></i> Sana · <b th:text="${r.sanas()}">12</b></span>
+                        <span><i class="dot revisar"></i> Revisar · <b th:text="${r.revisar()}">3</b></span>
+                        <span><i class="dot riesgo"></i> En riesgo · <b th:text="${r.riesgo()}">1</b></span>
+                        <span><i class="dot sinrev"></i> Sin revisar +15 d · <b th:text="${r.sinRevisar()}">2</b></span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>Un origen que conoces</h2>
+                    <dl class="datos">
+                        <dt>Colmenas</dt><dd><span th:text="${r.total()}">18</span> activas</dd>
+                        <dt>Floración</dt><dd th:text="${apiario.floracion != null ? apiario.floracion : '—'}">Multifloral andina</dd>
+                        <dt>Ubicación</dt><dd th:text="${apiario.vereda != null ? apiario.vereda : '—'}">Vereda El Tablazo</dd>
+                        <dt>Creado el</dt><dd th:text="${apiario.fechaCreacion != null ? #temporals.format(apiario.fechaCreacion, 'dd MMM yyyy') : '—'}">12 feb 2024</dd>
+                    </dl>
+                    <div class="acciones">
+                        <a class="btn btn-mini" th:href="@{/apiarios/editar/{id}(id=${apiario.id})}">Editar apiario</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Lo último en <span th:text="${apiario.nombre}">La Esperanza</span></h2>
+                <p class="vacio" th:if="${#lists.isEmpty(eventos)}">Aún no hay revisiones ni cosechas.</p>
+                <div class="timeline">
+                    <div class="evento" th:each="e : ${eventos}">
+                        <span class="dot" style="margin-top:8px"></span>
+                        <div><strong th:text="${e.titulo()}">Cosecha COS-024</strong><p th:text="${e.detalle()}">C-08 · 18 kg</p></div>
+                        <div style="text-align:right"><span th:text="${#temporals.format(e.fecha(), 'dd MMM yyyy')}">24 nov 2026</span>
+                            <p class="muted" style="margin:2px 0 0" th:text="${e.nota()}">Lista para crear lote</p></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

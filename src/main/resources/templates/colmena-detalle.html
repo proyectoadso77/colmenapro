@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${colmena.codigo})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow"><a th:href="@{/apiarios}">Apiarios</a> /
+                        <a th:href="@{/apiarios/{id}(id=${colmena.apiario.id})}" th:text="${colmena.apiario.nombre}">La Esperanza</a> /
+                        <span th:text="${colmena.codigo}">C-08</span></div>
+                    <h1>Colmena <span th:text="${colmena.codigo}">C-08</span></h1>
+                    <p>Una historia de cuidado, revisión tras revisión.</p>
+                </div>
+                <div class="acciones">
+                    <a class="btn" th:href="@{/revisiones/nueva(colmena=${colmena.id})}">Registrar revisión</a>
+                    <a class="btn btn-primario" th:href="@{/cosechas/nueva(colmena=${colmena.id})}">Registrar cosecha</a>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom:20px">
+                <div class="grid g4" style="margin-bottom:8px">
+                    <div><span class="pill" th:classappend="${colmena.claseEstado}" th:text="${colmena.estadoTexto}">Sana</span></div>
+                    <div><div class="muted">Última revisión</div><b th:text="${colmena.ultimaRevision != null ? #temporals.format(colmena.ultimaRevision, 'dd MMM yyyy') : 'Sin revisiones'}">22 nov 2026</b></div>
+                    <div><div class="muted">Reina</div><b th:text="${colmena.reinaTexto}">Presente</b></div>
+                    <div><div class="muted">Producción (30 días)</div><b><span th:text="${kilos30.stripTrailingZeros().toPlainString()}">37</span> kg</b></div>
+                </div>
+                <p class="muted" style="margin:0">Colmena <span th:text="${colmena.tipo}">Langstroth</span> ·
+                    <span th:text="${colmena.cuadros}">10</span> cuadros
+                    <span th:if="${colmena.fechaInstalacion != null}"> · Instalada el <span th:text="${#temporals.format(colmena.fechaInstalacion, 'dd MMM yyyy')}">12 feb 2024</span></span></p>
+            </div>
+
+            <div class="grid g-panel">
+                <div class="card">
+                    <h2>El cuidado queda registrado</h2>
+                    <p class="vacio" th:if="${#lists.isEmpty(revisiones)}">Esta colmena todavía no tiene revisiones.</p>
+                    <div class="timeline">
+                        <div class="evento" th:each="v : ${revisiones}">
+                            <span class="dot" th:classappend="${v.claseEstado}" style="margin-top:8px"></span>
+                            <div>
+                                <strong th:text="${#temporals.format(v.fecha, 'dd MMM yyyy')}">22 nov</strong>
+                                <p th:text="${v.notas != null and !v.notas.isBlank() ? v.notas : 'Revisión registrada.'}">Reina presente.</p>
+                                <p th:if="${v.plagas != null and !v.plagas.isBlank()}" th:text="'Plagas: ' + ${v.plagas}">Plagas</p>
+                                <p th:if="${v.tratamiento != null and !v.tratamiento.isBlank()}" th:text="'Tratamiento: ' + ${v.tratamiento}">Tratamiento</p>
+                            </div>
+                            <span th:text="${v.estadoTexto}">Sana</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>Una colmena en equilibrio</h2>
+                    <div class="eyebrow" style="margin-top:14px">Reina</div>
+                    <h3 th:text="${colmena.reinaTexto}">Presente</h3>
+                    <div class="eyebrow" style="margin-top:18px">Plagas y tratamientos</div>
+                    <h3 th:text="${colmena.plagasTexto}">Sin plagas detectadas</h3>
+                    <div class="acciones" style="margin-top:20px">
+                        <a class="btn btn-mini" th:href="@{/colmenas/editar/{id}(id=${colmena.id})}">Editar colmena</a>
+                        <form th:action="@{/colmenas/eliminar/{id}(id=${colmena.id})}" method="post"
+                              onsubmit="return confirm('¿Eliminar esta colmena?')">
+                            <button type="submit" class="btn btn-mini btn-peligro">Eliminar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Producción de esta colmena</h2>
+                <p class="vacio" th:if="${#lists.isEmpty(cosechas)}">Todavía no hay cosechas de esta colmena.</p>
+                <table class="tabla" th:unless="${#lists.isEmpty(cosechas)}">
+                    <thead><tr><th>Código</th><th>Fecha</th><th>Peso</th><th>Lote</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${cosechas}">
+                        <td th:text="${c.codigo}">COS-024</td>
+                        <td th:text="${#temporals.format(c.fecha, 'dd MMM yyyy')}">24 nov 2026</td>
+                        <td th:text="${c.pesoKg.stripTrailingZeros().toPlainString()} + ' kg'">18 kg</td>
+                        <td><a th:if="${c.lote != null}" th:href="@{/lotes/{id}(id=${c.lote.id})}" th:text="${c.lote.codigo}">M-2026-024</a>
+                            <span th:if="${c.lote == null}" class="muted">Sin lote</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

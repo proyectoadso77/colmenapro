@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tu apiario, en equilibrio')}"></head>
+<body>
+<div class="sitio-nav">
+    <a class="brand" th:href="@{/}"><img class="brand-logo" th:src="@{/img/logo.png}" alt="ColmenaPro"><span class="brand-name">ColmenaPro</span></a>
+    <nav>
+        <a href="#modulos">Módulos</a>
+        <a href="#trazabilidad">Trazabilidad</a>
+        <a class="btn btn-primario" th:if="${usuario == null}" th:href="@{/login}">Iniciar sesión</a>
+        <a class="btn btn-primario" th:if="${usuario != null}" th:href="@{/panel}">Ir a mi panel</a>
+    </nav>
+</div>
+
+<section class="hero">
+    <div>
+        <div class="eyebrow">Software para apicultores colombianos</div>
+        <h1>Tu apiario, en equilibrio.</h1>
+        <p class="lead">Lleva tus colmenas, tus cosechas y el origen de cada lote de miel en un solo lugar, claro y sencillo.</p>
+        <div class="acciones" style="margin-top:22px">
+            <a class="btn btn-primario" th:href="${usuario == null} ? @{/login} : @{/panel}">Entrar a mi apiario →</a>
+            <a class="btn" href="#modulos">Ver cómo funciona</a>
+        </div>
+    </div>
+    <div class="mock">
+        <div class="panal" style="padding:6px 0">
+            <div class="hex-fila"><span class="hex sana">C-01</span><span class="hex sana">C-02</span><span class="hex revisar">C-03</span><span class="hex sana">C-04</span></div>
+            <div class="hex-fila"><span class="hex sana">C-05</span><span class="hex riesgo">C-07</span><span class="hex sana">C-08</span><span class="hex sinrev">C-15</span></div>
+        </div>
+        <div class="leyenda" style="justify-content:center">
+            <span><i class="dot sana"></i> Sana</span><span><i class="dot revisar"></i> Revisar</span>
+            <span><i class="dot riesgo"></i> En riesgo</span><span><i class="dot sinrev"></i> Sin revisar</span>
+        </div>
+    </div>
+</section>
+
+<section class="franja">
+    <div><h3>Ve todo de un vistazo</h3><p>El estado de cada colmena en un mapa de panal.</p></div>
+    <div><h3>Cosecha con origen</h3><p>Cada lote de miel con su código QR.</p></div>
+    <div><h3>Hecho para ti</h3><p>Sencillo, en español y pensado para el campo.</p></div>
+</section>
+
+<section class="seccion" id="modulos">
+    <h2>Todo lo que necesitas para cuidar tu miel</h2>
+    <p class="muted">Seis módulos que trabajan juntos.</p>
+    <div class="grid g3" style="margin-top:22px">
+        <div class="card"><h3>Panel de colmenas</h3><p class="muted">Indicadores y mapa con el estado de cada colmena.</p></div>
+        <div class="card"><h3>Apiarios</h3><p class="muted">Tus lugares de origen, con su ubicación y responsable.</p></div>
+        <div class="card"><h3>Revisiones</h3><p class="muted">Historial de reina, plagas y tratamientos.</p></div>
+        <div class="card"><h3>Cosechas</h3><p class="muted">Kilos por colmena y por fecha.</p></div>
+        <div class="card"><h3>Lotes con QR</h3><p class="muted">Trazabilidad del apiario al frasco.</p></div>
+        <div class="card"><h3>Ventas y costos</h3><p class="muted">Próximamente: inventario, clientes y costos.</p></div>
+    </div>
+</section>
+
+<section class="seccion" id="trazabilidad" style="background:var(--card)">
+    <h2>Una miel con origen que se puede comprobar</h2>
+    <p class="muted" style="max-width:640px">Colmena → cosecha → lote → QR. Quien compra escanea el código y conoce de dónde viene la miel.</p>
+</section>
+
+<section class="cta">
+    <h2>Empieza a cuidar tu apiario con claridad</h2>
+    <a class="btn btn-primario" th:href="${usuario == null} ? @{/login} : @{/panel}">Iniciar sesión →</a>
+</section>
+<div class="pie"><span>ColmenaPro · Proyecto SENA ADSO · Ficha 3319488</span><span>Origen registrado por el apicultor; no es una certificación sanitaria.</span></div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Colmena')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <div class="eyebrow">Colmenas / <span th:text="${colmena.id == null ? 'Nueva' : 'Editar'}">Nueva</span></div>
+                    <h1 th:text="${colmena.id == null ? 'Nueva colmena' : 'Editar colmena'}">Nueva colmena</h1>
+                </div>
+            </div>
+            <form class="card" th:action="@{/colmenas/guardar}" th:object="${colmena}" method="post">
+
+                <input type="hidden" th:field="*{id}">
+                <div class="form-grid">
+                    <div class="campo">
+                        <label for="apiario">Apiario</label>
+                        <select id="apiario" th:field="*{apiario.id}">
+                            <option value="">Selecciona un apiario…</option>
+                            <option th:each="a : ${apiarios}" th:value="${a.id}" th:text="${a.nombre}">La Esperanza</option>
+                        </select>
+                        <span class="error-campo" th:if="${#fields.hasErrors('apiario')}" th:errors="*{apiario}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="codigo">Código de la colmena</label>
+                        <input type="text" id="codigo" th:field="*{codigo}" placeholder="C-19">
+                        <span class="error-campo" th:if="${#fields.hasErrors('codigo')}" th:errors="*{codigo}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="tipo">Tipo de colmena</label>
+                        <input type="text" id="tipo" th:field="*{tipo}">
+                    </div>
+                    <div class="campo">
+                        <label for="cuadros">Cuadros</label>
+                        <input type="number" id="cuadros" th:field="*{cuadros}">
+                        <span class="error-campo" th:if="${#fields.hasErrors('cuadros')}" th:errors="*{cuadros}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="fechaInstalacion">Fecha de instalación</label>
+                        <input type="date" id="fechaInstalacion" th:field="*{fechaInstalacion}">
+                    </div>
+                    <div class="campo">
+                        <label for="reinaAnio">Año de la reina</label>
+                        <input type="number" id="reinaAnio" th:field="*{reinaAnio}">
+                    </div>
+                </div>
+                <div class="barra-form">
+                    <a class="btn" th:href="@{/apiarios}">Cancelar</a>
+                    <button type="submit" class="btn btn-primario">Guardar colmena</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+</body>
+</html>
