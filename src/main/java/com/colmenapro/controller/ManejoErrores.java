@@ -16,12 +16,25 @@ import com.colmenapro.service.NegocioException;
 @ControllerAdvice
 public class ManejoErrores {
 
+    /**
+     * Muestra el mensaje de una regla de negocio que no atrapó el controlador.
+     *
+     * @param e     el error de negocio
+     * @param model modelo de la vista
+     * @return la vista error/negocio.html
+     */
     @ExceptionHandler(NegocioException.class)
     public String negocio(NegocioException e, Model model) {
         model.addAttribute("mensaje", e.getMessage());
         return "error/negocio";
     }
 
+    /**
+     * Muestra un mensaje claro cuando la base de datos rechaza un dato repetido o relacionado.
+     *
+     * @param model modelo de la vista
+     * @return la vista error/negocio.html
+     */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public String datosRepetidos(Model model) {
         model.addAttribute("mensaje",

@@ -13,6 +13,10 @@ import com.colmenapro.dao.LoteDao;
 import com.colmenapro.domain.Cosecha;
 import com.colmenapro.domain.Lote;
 
+/**
+ * Implementación de {@link ILoteService}. Crea los lotes a partir de una cosecha
+ * y les asigna el código que va en el QR (por ejemplo M-2026-024).
+ */
 @Service
 public class LoteService implements ILoteService {
 

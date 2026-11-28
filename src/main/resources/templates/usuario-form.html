@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${form.nuevo} ? 'Nuevo usuario' : 'Editar usuario ' + ${form.username})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content" id="contenido">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
+            <div class="page-head">
+                <div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li><a th:href="@{/usuarios}">Usuarios</a></li>
+                        <li aria-current="page" th:text="${form.nuevo} ? 'Nuevo' : 'Editar'">Nuevo</li>
+                    </ol></nav>
+                    <h1 th:text="${form.nuevo} ? 'Nuevo usuario' : 'Editar usuario'">Nuevo usuario</h1>
+                </div>
+            </div>
+            <form class="card" th:action="@{/usuarios/guardar}" th:object="${form}" method="post" novalidate>
+                <p th:replace="~{fragments/layout :: nota-obligatorio}"></p>
+                <input type="hidden" th:field="*{id}">
+                <div class="form-grid">
+                    <div class="campo">
+                        <label for="nombre">Nombre de la persona <span class="req" aria-hidden="true">*</span></label>
+                        <input type="text" id="nombre" th:field="*{nombre}" autocomplete="name" required th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('nombre')} ? 'true'" th:aria-describedby="${#fields.hasErrors('nombre')} ? 'nombre-error'">
+                        <span class="error-campo" id="nombre-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="username">Usuario <span class="req" aria-hidden="true">*</span></label>
+                        <input type="text" id="username" th:field="*{username}" autocomplete="off" autocapitalize="none" required th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('username')} ? 'true'"
+                               th:aria-describedby="'username-ayuda' + (${#fields.hasErrors('username')} ? ' username-error' : '')">
+                        <small class="ayuda" id="username-ayuda">Con este nombre inicia sesión. Letras sin tildes, números, punto o guion.</small>
+                        <span class="error-campo" id="username-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="perfilId">Perfil <span class="req" aria-hidden="true">*</span></label>
+                        <select id="perfilId" th:field="*{perfilId}" required th:errorclass="con-error"
+                                th:aria-invalid="${#fields.hasErrors('perfilId')} ? 'true'"
+                                th:aria-describedby="'perfil-ayuda' + (${#fields.hasErrors('perfilId')} ? ' perfilId-error' : '')">
+                            <option value="">Elige un perfil…</option>
+                            <option th:each="p : ${perfiles}" th:value="${p.id}" th:attr="data-perfil=${p.nombre}"
+                                    th:text="${p.nombre == 'ADMIN'} ? 'Administrador' : 'Apicultor'">Apicultor</option>
+                        </select>
+                        <small class="ayuda" id="perfil-ayuda">Administrador: ve y maneja todos los apiarios. Apicultor: solo su apiario.</small>
+                        <span class="error-campo" id="perfilId-error" th:if="${#fields.hasErrors('perfilId')}" th:errors="*{perfilId}"></span>
+                    </div>
+                    <div class="campo" id="campo-apiario">
+                        <label for="apiarioId">Apiario <span class="req" aria-hidden="true">*</span></label>
+                        <select id="apiarioId" th:field="*{apiarioId}" th:errorclass="con-error"
+                                th:aria-invalid="${#fields.hasErrors('apiarioId')} ? 'true'"
+                                th:aria-describedby="'apiario-ayuda' + (${#fields.hasErrors('apiarioId')} ? ' apiarioId-error' : '')">
+                            <option value="">Elige el apiario…</option>
+                            <option th:each="a : ${apiarios}" th:value="${a.id}" th:text="${a.nombre}">La Esperanza</option>
+                        </select>
+                        <small class="ayuda" id="apiario-ayuda">Obligatorio para el apicultor. El administrador no lleva apiario.</small>
+                        <span class="error-campo" id="apiarioId-error" th:if="${#fields.hasErrors('apiarioId')}" th:errors="*{apiarioId}"></span>
+                    </div>
+                    <div class="campo ancho">
+                        <label for="clave"><span th:text="${form.nuevo} ? 'Contraseña' : 'Contraseña nueva'">Contraseña</span>
+                            <span class="req" aria-hidden="true" th:if="${form.nuevo}">*</span></label>
+                        <input type="password" id="clave" th:field="*{clave}" autocomplete="new-password" minlength="8"
+                               th:required="${form.nuevo}" th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('clave')} ? 'true'"
+                               th:aria-describedby="'clave-ayuda' + (${#fields.hasErrors('clave')} ? ' clave-error' : '')">
+                        <small class="ayuda" id="clave-ayuda" th:text="${form.nuevo} ? 'Mínimo 8 caracteres.' : 'Déjala vacía para conservar la contraseña actual. Si la cambias, mínimo 8 caracteres.'">Mínimo 8 caracteres.</small>
+                        <span class="error-campo" id="clave-error" th:if="${#fields.hasErrors('clave')}" th:errors="*{clave}"></span>
+                    </div>
+                </div>
+                <div class="barra-form">
+                    <a class="btn" th:href="@{/usuarios}">Cancelar</a>
+                    <button type="submit" class="btn btn-primario">Guardar usuario</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+<script>
+    // El apiario solo aplica al perfil APICULTOR: con ADMIN se oculta y se vacía.
+    (function () {
+        var perfil = document.getElementById('perfilId');
+        var campo = document.getElementById('campo-apiario');
+        var apiario = document.getElementById('apiarioId');
+        function actualizar() {
+            var opcion = perfil.options[perfil.selectedIndex];
+            var esAdmin = opcion && opcion.getAttribute('data-perfil') === 'ADMIN';
+            campo.hidden = esAdmin;
+            apiario.required = !esAdmin;
+            if (esAdmin) { apiario.value = ''; }
+        }
+        perfil.addEventListener('change', actualizar);
+        actualizar();
+    })();
+</script>
+</body>
+</html>

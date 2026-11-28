@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Planes y precios · ColmenaPro</title>
+    <meta name="description" content="Planes de ColmenaPro para apicultores de Colombia: empieza gratis con el plan Semilla y crece con Apicultor, Apiario Pro o Asociación.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/img/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <link rel="stylesheet" th:href="@{/css/planes.css}">
+    <link rel="stylesheet" th:href="@{/css/precios.css}">
+</head>
+<!-- Correo del enlace "Contáctanos" del pie. Mientras esté vacío, no se muestra (igual que en inicio). -->
+<body class="ini" th:with="correoContacto=''">
+
+<a class="ini-saltar" href="#contenido">Saltar al contenido</a>
+
+<!-- ============ MENÚ (mismo del inicio) ============ -->
+<header class="ini-nav">
+    <div class="ini-nav-in">
+        <a class="brand" th:href="@{/}"><img class="brand-logo" th:src="@{/img/logo.png}" alt=""><span class="brand-name">ColmenaPro</span></a>
+        <input type="checkbox" id="ini-menu" class="ini-menu-check">
+        <label for="ini-menu" class="ini-menu-btn" aria-label="Abrir menú"><span></span></label>
+        <nav class="ini-menu" aria-label="Secciones">
+            <a th:href="@{/#modulos}">Módulos</a>
+            <a th:href="@{/#trazabilidad}">Trazabilidad</a>
+            <a th:href="@{/#como-funciona}">Cómo funciona</a>
+            <a th:href="@{/#preguntas}">Preguntas</a>
+            <a th:href="@{/precios}" aria-current="page">Planes</a>
+            <a class="btn" th:if="${usuario == null}" th:href="@{/registro}">Registrarse</a>
+            <a class="btn btn-primario" th:if="${usuario == null}" th:href="@{/login}">Ingresar</a>
+            <a class="btn btn-primario" th:if="${usuario != null}" th:href="@{/panel}">Ir al panel</a>
+        </nav>
+    </div>
+</header>
+
+<main id="contenido">
+
+<!-- ============ ENCABEZADO ============ -->
+<section class="pre-encabezado">
+    <div class="ini-eyebrow">Planes y precios</div>
+    <h1>Planes para cada apiario</h1>
+    <p class="ini-lead">Empieza gratis y crece cuando tu apiario crezca. 15 días de prueba del plan Apiario Pro, sin tarjeta.</p>
+</section>
+
+<!-- ============ PLANES (fragmento compartido con inicio.html) ============ -->
+<section class="pre-planes-caja" aria-labelledby="pre-planes-titulo">
+    <h2 id="pre-planes-titulo" class="pre-oculto">Planes</h2>
+    <div th:replace="~{fragments/planes :: planes}"></div>
+</section>
+
+<!-- ============ TABLA COMPARATIVA ============ -->
+<section class="ini-seccion pre-comparar" id="comparar">
+    <div class="ini-cabecera">
+        <div class="ini-eyebrow">Comparar</div>
+        <h2>Todo lo que trae cada plan.</h2>
+    </div>
+    <div class="pre-tabla-caja" role="region" aria-labelledby="pre-tabla-titulo" tabindex="0">
+        <table class="pre-tabla">
+            <caption id="pre-tabla-titulo" class="pre-oculto">Comparación de funciones por plan</caption>
+            <thead>
+                <tr>
+                    <th scope="col"><span class="pre-oculto">Función</span></th>
+                    <th scope="col">Semilla</th>
+                    <th scope="col">Apicultor</th>
+                    <th scope="col" class="pre-col-destacada">Apiario Pro</th>
+                    <th scope="col">Asociación</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><th scope="row">Apiarios</th><td>1</td><td>1</td><td class="pre-col-destacada">5</td><td>Ilimitados</td></tr>
+                <tr><th scope="row">Colmenas</th><td>10</td><td>50</td><td class="pre-col-destacada">Ilimitadas</td><td>Ilimitadas</td></tr>
+                <tr><th scope="row">Usuarios</th><td>1</td><td>2</td><td class="pre-col-destacada">5</td><td>Ilimitados</td></tr>
+                <tr><th scope="row">Panel tipo panal</th>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td class="pre-col-destacada"><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td></tr>
+                <tr><th scope="row">Revisiones</th>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td class="pre-col-destacada"><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td></tr>
+                <tr><th scope="row">Cosechas</th>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td class="pre-col-destacada"><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td></tr>
+                <tr><th scope="row">Lotes con QR</th><td>5 al mes</td><td>Ilimitados</td><td class="pre-col-destacada">Ilimitados</td><td>Ilimitados</td></tr>
+                <tr><th scope="row">Página de origen para el comprador</th>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td class="pre-col-destacada"><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td></tr>
+                <tr><th scope="row">Filtros</th>
+                    <td><span class="pre-no" aria-hidden="true">✗</span><span class="pre-oculto">No incluido</span></td>
+                    <td><span class="pre-no" aria-hidden="true">✗</span><span class="pre-oculto">No incluido</span></td>
+                    <td class="pre-col-destacada"><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td></tr>
+                <tr><th scope="row">Exportar a Excel</th>
+                    <td><span class="pre-no" aria-hidden="true">✗</span><span class="pre-oculto">No incluido</span></td>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td class="pre-col-destacada"><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td>
+                    <td><span class="pre-si" aria-hidden="true">✓</span><span class="pre-oculto">Incluido</span></td></tr>
+                <tr><th scope="row">Gestión comercial</th>
+                    <td><span class="pre-no" aria-hidden="true">✗</span><span class="pre-oculto">No incluido</span></td>
+                    <td><span class="pre-marca-pronto">Próximamente</span></td>
+                    <td class="pre-col-destacada"><span class="pre-marca-pronto">Próximamente</span></td>
+                    <td><span class="pre-marca-pronto">Próximamente</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="pre-deslizar" aria-hidden="true">Desliza para ver todos los planes →</p>
+</section>
+
+<!-- ============ PREGUNTAS FRECUENTES ============ -->
+<section class="ini-seccion ini-faq" id="preguntas-precios">
+    <div class="ini-cabecera">
+        <div class="ini-eyebrow">Preguntas frecuentes</div>
+        <h2>Dudas sobre los planes.</h2>
+    </div>
+    <div class="ini-faq-lista">
+        <details>
+            <summary>¿Puedo cambiar de plan?</summary>
+            <p>Sí, puedes subir o bajar de plan cuando quieras.</p>
+        </details>
+        <details>
+            <summary>¿Qué pasa con mis datos si cancelo?</summary>
+            <p>Tus datos se conservan y puedes exportar tus lotes a Excel.</p>
+        </details>
+        <details>
+            <summary>¿Los precios incluyen IVA?</summary>
+            <p>Son precios de referencia en pesos colombianos.</p>
+        </details>
+        <details>
+            <summary>¿Necesito tarjeta para la prueba?</summary>
+            <p>No, los 15 días de prueba no piden tarjeta.</p>
+        </details>
+    </div>
+</section>
+
+</main>
+
+<!-- ============ PIE DE PÁGINA (mismo del inicio) ============ -->
+<footer class="ini-pie">
+    <div class="ini-pie-in">
+        <div class="ini-pie-marca">
+            <a class="brand" th:href="@{/}"><img class="brand-logo" th:src="@{/img/logo.png}" alt=""><span class="brand-name">ColmenaPro</span></a>
+            <p>Tu campo, en equilibrio.</p>
+        </div>
+        <nav class="ini-pie-enlaces" aria-label="Pie de página">
+            <a th:href="@{/#modulos}">Módulos</a>
+            <a th:href="@{/#trazabilidad}">Trazabilidad</a>
+            <a th:href="@{/#como-funciona}">Cómo funciona</a>
+            <a th:href="@{/#preguntas}">Preguntas</a>
+            <a th:href="@{/precios}" aria-current="page">Planes</a>
+            <a th:if="${usuario == null}" th:href="@{/login}">Ingresar</a>
+            <a th:if="${usuario != null}" th:href="@{/panel}">Ir al panel</a>
+            <a th:if="${!#strings.isEmpty(correoContacto)}" th:href="'mailto:' + ${correoContacto}">Contáctanos</a>
+        </nav>
+    </div>
+    <div class="ini-pie-legal">
+        <span>© <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> ColmenaPro</span>
+        <span>Origen registrado por el apicultor; no es una certificación sanitaria.</span>
+    </div>
+</footer>
+
+<script>
+    // Cierra el menú en el celular al elegir una sección.
+    document.querySelectorAll('.ini-menu a').forEach(function (a) {
+        a.addEventListener('click', function () { document.getElementById('ini-menu').checked = false; });
+    });
+</script>
+</body>
+</html>

@@ -6,53 +6,66 @@
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
             <div class="page-head">
                 <div>
-                    <div class="eyebrow">Revisiones / Nueva</div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li><a th:href="@{/revisiones}">Revisiones</a></li>
+                        <li aria-current="page">Registrar</li>
+                    </ol></nav>
                     <h1>Registrar revisión</h1>
                     <p>Lo que anotas hoy cuida la cosecha de mañana.</p>
                 </div>
             </div>
-            <form class="card" th:action="@{/revisiones/guardar}" th:object="${revision}" method="post">
+            <form class="card" th:action="@{/revisiones/guardar}" th:object="${revision}" method="post" novalidate>
+                <p th:replace="~{fragments/layout :: nota-obligatorio}"></p>
                 <input type="hidden" th:field="*{id}">
                 <div class="form-grid">
                     <div class="campo">
-                        <label for="colmena">Colmena</label>
-                        <select id="colmena" th:field="*{colmena.id}">
+                        <label for="colmena">Colmena <span class="req" aria-hidden="true">*</span></label>
+                        <select id="colmena" th:field="*{colmena.id}" required th:classappend="${#fields.hasErrors('colmena')} ? 'con-error'"
+                                th:aria-invalid="${#fields.hasErrors('colmena')} ? 'true'" th:aria-describedby="${#fields.hasErrors('colmena')} ? 'colmena-error'">
                             <option value="">Selecciona una colmena…</option>
                             <option th:each="c : ${colmenas}" th:value="${c.id}" th:text="${c.apiario.nombre} + ' · ' + ${c.codigo}">La Esperanza · C-08</option>
                         </select>
-                        <span class="error-campo" th:if="${#fields.hasErrors('colmena')}" th:errors="*{colmena}"></span>
+                        <span class="error-campo" id="colmena-error" th:if="${#fields.hasErrors('colmena')}" th:errors="*{colmena}"></span>
                     </div>
                     <div class="campo">
-                        <label for="fecha">Fecha</label>
-                        <input type="date" id="fecha" th:field="*{fecha}">
-                        <span class="error-campo" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></span>
+                        <label for="fecha">Fecha <span class="req" aria-hidden="true">*</span></label>
+                        <input type="date" id="fecha" th:field="*{fecha}" required th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('fecha')} ? 'true'" th:aria-describedby="${#fields.hasErrors('fecha')} ? 'fecha-error'">
+                        <span class="error-campo" id="fecha-error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></span>
                     </div>
-                    <div class="campo ancho">
-                        <label>¿Cómo encontraste la colmena?</label>
+                    <!-- fieldset + legend: agrupa las tres opciones bajo una sola pregunta -->
+                    <fieldset class="campo ancho">
+                        <legend>¿Cómo encontraste la colmena? <span class="req" aria-hidden="true">*</span></legend>
                         <div class="estados">
-                            <label class="sana"><input type="radio" th:field="*{estado}" value="SANA"> Sana</label>
+                            <label class="sana"><input type="radio" th:field="*{estado}" value="SANA" required> Sana</label>
                             <label class="revisar"><input type="radio" th:field="*{estado}" value="REVISAR"> Revisar</label>
                             <label class="riesgo"><input type="radio" th:field="*{estado}" value="RIESGO"> En riesgo</label>
                         </div>
+                        <small class="ayuda">Sana: todo bien. Revisar: algo para vigilar en la próxima visita. En riesgo: necesita atención pronto.</small>
                         <span class="error-campo" th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"></span>
-                    </div>
+                    </fieldset>
                     <div class="campo">
                         <label for="reinaPresente">Reina</label>
-                        <select id="reinaPresente" th:field="*{reinaPresente}">
+                        <select id="reinaPresente" th:field="*{reinaPresente}" aria-describedby="reina-ayuda">
                             <option value="true">Presente</option>
                             <option value="false">No se vio</option>
                         </select>
+                        <small class="ayuda" id="reina-ayuda">Presente si viste la reina o huevos frescos (de 1 a 3 días).</small>
                     </div>
                     <div class="campo">
                         <label for="plagas">Plagas observadas</label>
-                        <input type="text" id="plagas" th:field="*{plagas}" placeholder="Ej.: varroa">
+                        <input type="text" id="plagas" th:field="*{plagas}" placeholder="Ej.: varroa" aria-describedby="plagas-ayuda">
+                        <small class="ayuda" id="plagas-ayuda">Déjalo vacío si no viste plagas.</small>
                     </div>
                     <div class="campo ancho">
                         <label for="tratamiento">Tratamiento aplicado</label>
-                        <input type="text" id="tratamiento" th:field="*{tratamiento}">
+                        <input type="text" id="tratamiento" th:field="*{tratamiento}" aria-describedby="tratamiento-ayuda">
+                        <small class="ayuda" id="tratamiento-ayuda">Producto y dosis, si aplicaste alguno.</small>
                     </div>
                     <div class="campo ancho">
                         <label for="notas">Notas</label>

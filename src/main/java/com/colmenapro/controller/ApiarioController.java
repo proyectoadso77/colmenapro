@@ -17,6 +17,12 @@ import com.colmenapro.service.NegocioException;
 
 import jakarta.validation.Valid;
 
+/**
+ * Páginas de apiarios (/apiarios): lista, ficha, crear, editar y eliminar.
+ * Crear, editar y eliminar son solo para ADMIN (ver SecurityConfig).
+ * Patrón MVC: el controlador recibe la petición, pide los datos al servicio (Modelo)
+ * y elige la plantilla Thymeleaf (Vista).
+ */
 @Controller
 @RequestMapping("/apiarios")
 public class ApiarioController {
@@ -27,6 +33,12 @@ public class ApiarioController {
     @Autowired
     private IResumenService resumenService;
 
+    /**
+     * Lista de apiarios con sus totales.
+     *
+     * @param model modelo de la vista
+     * @return la vista apiarios.html
+     */
     @GetMapping
     public String lista(Model model) {
         model.addAttribute("l", resumenService.apiarios());
@@ -34,6 +46,13 @@ public class ApiarioController {
         return "apiarios";
     }
 
+    /**
+     * Ficha de un apiario: panal, datos y actividad reciente.
+     *
+     * @param id    id del apiario
+     * @param model modelo de la vista
+     * @return la vista apiario-detalle.html, o la lista si el apiario no existe
+     */
     @GetMapping("/{id}")
     public String detalle(@PathVariable Integer id, Model model) {
         Apiario apiario = apiarioService.buscar(id);
@@ -47,6 +66,12 @@ public class ApiarioController {
         return "apiario-detalle";
     }
 
+    /**
+     * Formulario vacío para crear un apiario.
+     *
+     * @param model modelo de la vista
+     * @return la vista apiario-form.html
+     */
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
         model.addAttribute("apiario", new Apiario());
@@ -54,6 +79,13 @@ public class ApiarioController {
         return "apiario-form";
     }
 
+    /**
+     * Formulario con los datos de un apiario.
+     *
+     * @param id    id del apiario
+     * @param model modelo de la vista
+     * @return la vista apiario-form.html, o la lista si el apiario no existe
+     */
     @GetMapping("/editar/{id}")
     public String editar(@PathVariable Integer id, Model model) {
         Apiario apiario = apiarioService.buscar(id);
@@ -65,6 +97,15 @@ public class ApiarioController {
         return "apiario-form";
     }
 
+    /**
+     * Guarda el apiario. Si hay errores de validación vuelve al formulario y los muestra junto a cada campo.
+     *
+     * @param apiario   datos del formulario
+     * @param resultado errores de validación (@Valid)
+     * @param model     modelo de la vista
+     * @param aviso     mensaje de éxito para la siguiente página
+     * @return redirección a la lista, o el formulario con errores
+     */
     @PostMapping("/guardar")
     public String guardar(@Valid Apiario apiario, BindingResult resultado, Model model, RedirectAttributes aviso) {
         if (resultado.hasErrors()) {
@@ -76,6 +117,13 @@ public class ApiarioController {
         return "redirect:/apiarios";
     }
 
+    /**
+     * Elimina un apiario sin colmenas ni usuarios.
+     *
+     * @param id    id del apiario
+     * @param aviso mensaje de éxito o de error para la lista
+     * @return redirección a la lista
+     */
     @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable Integer id, RedirectAttributes aviso) {
         try {

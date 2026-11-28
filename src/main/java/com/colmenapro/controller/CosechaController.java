@@ -1,5 +1,6 @@
 package com.colmenapro.controller;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -18,12 +19,18 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.colmenapro.domain.Colmena;
 import com.colmenapro.domain.Cosecha;
 import com.colmenapro.dto.FiltroCosecha;
+import com.colmenapro.service.ExcelCosechasService;
 import com.colmenapro.service.IColmenaService;
 import com.colmenapro.service.ICosechaService;
 import com.colmenapro.service.NegocioException;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
+/**
+ * Páginas de cosechas (/cosechas): lista con filtro multicriterio, registro y
+ * descarga en Excel de lo que muestra el filtro.
+ */
 @Controller
 @RequestMapping("/cosechas")
 public class CosechaController {
@@ -34,6 +41,16 @@ public class CosechaController {
     @Autowired
     private IColmenaService colmenaService;
 
+    @Autowired
+    private ExcelCosechasService excelCosechasService;
+
+    /**
+     * Lista de cosechas con el filtro multicriterio y tarjetas de resumen.
+     *
+     * @param filtro criterios del filtro (llegan por GET)
+     * @param model  modelo de la vista
+     * @return la vista cosechas.html
+     */
     @GetMapping
     public String lista(@ModelAttribute("filtro") FiltroCosecha filtro, Model model) {
         // Las tarjetas de resumen se calculan con todas las cosechas del usuario;
@@ -73,6 +90,30 @@ public class CosechaController {
         return "cosechas";
     }
 
+    /**
+     * Descarga en Excel exactamente las cosechas que muestra el filtro. Recibe los
+     * mismos parámetros que la lista ({@code /cosechas?apiario=...&desde=...}).
+     *
+     * @param filtro   criterios del filtro multicriterio
+     * @param response respuesta HTTP donde se escribe el archivo
+     * @throws IOException si no se puede escribir el archivo
+     */
+    @GetMapping("/excel")
+    public void exportarExcel(@ModelAttribute("filtro") FiltroCosecha filtro, HttpServletResponse response)
+            throws IOException {
+        List<Cosecha> cosechas = cosechaService.filtrar(filtro);   // respeta el apiario del usuario
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setHeader("Content-Disposition", "attachment; filename=" + excelCosechasService.nombreArchivo());
+        excelCosechasService.escribir(cosechas, filtro, response.getOutputStream());
+    }
+
+    /**
+     * Formulario para registrar una cosecha, con la fecha de hoy.
+     *
+     * @param colmena id de la colmena elegida de antemano (opcional)
+     * @param model   modelo de la vista
+     * @return la vista cosecha-form.html
+     */
     @GetMapping("/nueva")
     public String nueva(@RequestParam(required = false) Integer colmena, Model model) {
         Cosecha cosecha = new Cosecha();
@@ -82,6 +123,15 @@ public class CosechaController {
         return formulario(cosecha, model);
     }
 
+    /**
+     * Registra la cosecha.
+     *
+     * @param cosecha   datos del formulario
+     * @param resultado errores de validación (@Valid)
+     * @param model     modelo de la vista
+     * @param aviso     mensaje de éxito o de error para la lista
+     * @return redirección a la lista de cosechas, o el formulario con errores
+     */
     @PostMapping("/guardar")
     public String guardar(@Valid Cosecha cosecha, BindingResult resultado, Model model, RedirectAttributes aviso) {
         if (cosecha.getColmena() == null || cosecha.getColmena().getId() == null) {

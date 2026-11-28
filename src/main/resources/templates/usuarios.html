@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: topbar}"></header>
+        <main class="content" id="contenido">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
+            <div class="page-head">
+                <div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li aria-current="page">Usuarios</li>
+                    </ol></nav>
+                    <h1>Usuarios</h1>
+                    <p>Quién entra a ColmenaPro y qué puede ver. Los usuarios no se borran: se desactivan.</p>
+                </div>
+                <div class="acciones">
+                    <a class="btn btn-primario" th:href="@{/usuarios/nuevo}">+ Nuevo usuario</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <p class="vacio" th:if="${#lists.isEmpty(usuarios)}">Aún no hay usuarios. Crea el primero con el botón Nuevo usuario.</p>
+                <div class="tabla-scroll" role="region" tabindex="0" aria-label="Lista de usuarios" th:unless="${#lists.isEmpty(usuarios)}">
+                <table class="tabla">
+                    <thead><tr><th scope="col">Nombre</th><th scope="col">Usuario</th><th scope="col">Perfil</th><th scope="col">Apiario</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
+                    <tbody>
+                    <tr th:each="u : ${usuarios}">
+                        <td><b th:text="${u.nombre}">Ana María López</b></td>
+                        <td th:text="${u.username}">esperanza</td>
+                        <td th:text="${u.perfil.nombre == 'ADMIN'} ? 'Administrador' : 'Apicultor'">Apicultor</td>
+                        <td th:text="${u.apiario != null} ? ${u.apiario.nombre} : 'Todos los apiarios'">La Esperanza</td>
+                        <td>
+                            <span class="pill" th:if="${u.activo}">Activo</span>
+                            <span class="pill sinrev" th:unless="${u.activo}">Inactivo</span>
+                        </td>
+                        <td class="acciones-celda">
+                            <a th:href="@{/usuarios/editar/{id}(id=${u.id})}" th:aria-label="'Editar a ' + ${u.nombre}">Editar</a>
+                            <th:block th:if="${u.username != yo}">
+                                <form th:if="${u.activo}" th:action="@{/usuarios/estado/{id}(id=${u.id})}" method="post"
+                                      onsubmit="return confirm('¿Desactivar a este usuario? Ya no podrá iniciar sesión.')">
+                                    <button type="submit" class="btn-link btn-peligro" th:aria-label="'Desactivar a ' + ${u.nombre}">Desactivar</button>
+                                </form>
+                                <form th:unless="${u.activo}" th:action="@{/usuarios/estado/{id}(id=${u.id})}" method="post">
+                                    <button type="submit" class="btn-link" th:aria-label="'Activar a ' + ${u.nombre}">Activar</button>
+                                </form>
+                            </th:block>
+                            <span class="muted" th:if="${u.username == yo}">(tú)</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

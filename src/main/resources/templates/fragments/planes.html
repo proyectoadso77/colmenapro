@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- =========================================================
+     Tarjetas de planes con el selector Mensual / Anual.
+     Se usa en inicio.html (sección #planes) y en precios.html con:
+         <div th:replace="~{fragments/planes :: planes}"></div>
+     Estilos: static/css/planes.css (hay que enlazarlo en la página).
+
+     El selector funciona solo con CSS: los dos radios van antes de las
+     tarjetas y los selectores ":checked ~" muestran un precio u otro.
+     Los ids pre-mensual / pre-anual solo pueden aparecer una vez por
+     página: usa el fragmento una sola vez en cada página.
+     ========================================================= -->
+<div class="pre-planes" th:fragment="planes">
+    <input type="radio" name="pre-periodo" id="pre-mensual" class="pre-radio" checked>
+    <input type="radio" name="pre-periodo" id="pre-anual" class="pre-radio">
+    <div class="pre-periodo">
+        <label for="pre-mensual">Mensual</label>
+        <label for="pre-anual">Anual <span class="pre-regalo">2 meses gratis</span></label>
+    </div>
+
+    <div class="pre-grid">
+        <!-- Semilla -->
+        <article class="pre-plan">
+            <span class="pre-plan-icono" aria-hidden="true"><i></i></span>
+            <h3>Semilla</h3>
+            <p class="pre-plan-para">Para quien empieza</p>
+            <p class="pre-precio"><strong>Gratis</strong></p>
+            <a class="btn pre-btn" th:if="${usuario == null}" th:href="@{/registro}">Empieza gratis</a>
+            <a class="btn pre-btn" th:if="${usuario != null}" th:href="@{/panel}">Ir al panel</a>
+            <ul class="pre-lista">
+                <li>1 apiario</li>
+                <li>Hasta 10 colmenas</li>
+                <li>1 usuario</li>
+                <li>Revisiones y cosechas</li>
+                <li>Hasta 5 lotes con QR al mes</li>
+            </ul>
+        </article>
+
+        <!-- Apicultor -->
+        <article class="pre-plan">
+            <span class="pre-plan-icono" aria-hidden="true"><i></i><i></i></span>
+            <h3>Apicultor</h3>
+            <p class="pre-plan-para">Para el apicultor pequeño</p>
+            <p class="pre-precio pre-solo-mensual"><strong>$19.900</strong> <span>COP/mes</span></p>
+            <p class="pre-precio pre-solo-anual"><strong>$199.000</strong> <span>COP/año</span><small>equivale a $16.583/mes</small></p>
+            <a class="btn pre-btn" th:if="${usuario == null}" th:href="@{/registro}">Elegir plan</a>
+            <a class="btn pre-btn" th:if="${usuario != null}" th:href="@{/panel}">Ir al panel</a>
+            <ul class="pre-lista">
+                <li>1 apiario</li>
+                <li>Hasta 50 colmenas</li>
+                <li>2 usuarios</li>
+                <li>Lotes con QR ilimitados</li>
+                <li>Exportar a Excel</li>
+                <li class="pre-pronto">Gestión comercial (Etapa 3) <span class="pre-marca-pronto">Próximamente</span></li>
+            </ul>
+        </article>
+
+        <!-- Apiario Pro (destacado) -->
+        <article class="pre-plan pre-plan-destacado">
+            <span class="pre-recomendado">Recomendado</span>
+            <span class="pre-plan-icono" aria-hidden="true"><i></i><i></i><i></i></span>
+            <h3>Apiario Pro</h3>
+            <p class="pre-plan-para">Para el apicultor mediano</p>
+            <p class="pre-precio pre-solo-mensual"><strong>$49.900</strong> <span>COP/mes</span></p>
+            <p class="pre-precio pre-solo-anual"><strong>$499.000</strong> <span>COP/año</span><small>equivale a $41.583/mes</small></p>
+            <a class="btn btn-primario pre-btn" th:if="${usuario == null}" th:href="@{/registro}">Elegir plan</a>
+            <a class="btn btn-primario pre-btn" th:if="${usuario != null}" th:href="@{/panel}">Ir al panel</a>
+            <ul class="pre-lista">
+                <li>Hasta 5 apiarios</li>
+                <li>Colmenas ilimitadas</li>
+                <li>5 usuarios</li>
+                <li>Lotes con QR ilimitados</li>
+                <li>Excel, filtros y reportes</li>
+                <li class="pre-pronto">Gestión comercial (Etapa 3) <span class="pre-marca-pronto">Próximamente</span></li>
+            </ul>
+        </article>
+
+        <!-- Asociación -->
+        <article class="pre-plan">
+            <span class="pre-plan-icono" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <h3>Asociación</h3>
+            <p class="pre-plan-para">Para cooperativas y asociaciones</p>
+            <p class="pre-precio"><strong>A convenir</strong></p>
+            <a class="btn pre-btn" th:if="${usuario == null}" th:href="@{/registro}">Hablar con nosotros</a>
+            <a class="btn pre-btn" th:if="${usuario != null}" th:href="@{/panel}">Ir al panel</a>
+            <ul class="pre-lista">
+                <li>Apiarios y usuarios ilimitados</li>
+                <li>Un administrador para la asociación</li>
+                <li>Capacitación para los asociados</li>
+                <li class="pre-pronto">Gestión comercial (Etapa 3) <span class="pre-marca-pronto">Próximamente</span></li>
+            </ul>
+        </article>
+    </div>
+
+    <p class="pre-nota">Precios de referencia en pesos colombianos (COP). ColmenaPro es un proyecto académico.</p>
+</div>
+
+</body>
+</html>

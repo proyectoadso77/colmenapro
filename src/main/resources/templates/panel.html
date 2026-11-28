@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Panel')}"></head>
+<head th:replace="~{fragments/layout :: head(${r.apiario() != null} ? 'Panel de ' + ${r.apiario().nombre} : 'Panel')}"></head>
 <body>
 <div class="app">
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
             <div th:replace="~{fragments/layout :: avisos}"></div>
 
             <div class="card vacio" th:if="${r.apiario() == null}">
-                <h2>Aún no tienes apiarios</h2>
-                <p>Crea tu primer apiario para empezar a registrar colmenas.</p>
+                <h1>Aún no tienes apiarios</h1>
+                <p th:if="${esAdmin}">Crea tu primer apiario con el botón Nuevo apiario para empezar a registrar colmenas.</p>
+                <p th:unless="${esAdmin}">Pídele al administrador de ColmenaPro que te asigne tu apiario.</p>
                 <a class="btn btn-primario" th:if="${esAdmin}" th:href="@{/apiarios/nuevo}">+ Nuevo apiario</a>
             </div>
 
@@ -60,6 +61,8 @@
                             <div class="hex-fila" th:each="fila : ${r.filas()}">
                                 <a class="hexw" th:each="c : ${fila}"
                                    th:classappend="${r.seleccionada() != null and r.seleccionada().id == c.id} ? 'sel'"
+                                   th:aria-label="'Colmena ' + ${c.codigo} + ', ' + ${c.estadoTexto}"
+                                   th:aria-current="${r.seleccionada() != null and r.seleccionada().id == c.id} ? 'true'"
                                    th:href="@{/panel(apiario=${r.apiario().id}, colmena=${c.id})}">
                                     <span class="hex" th:classappend="${c.claseEstado}">
                                         <span th:text="${c.codigo}">C-01</span>
@@ -75,13 +78,13 @@
                             <span><i class="dot sinrev"></i> Sin revisar +15 d · <b th:text="${r.sinRevisar()}">2</b></span>
                         </div>
                         <p class="vacio" th:if="${r.total() == 0}">Este apiario todavía no tiene colmenas.
-                            <a th:href="@{/colmenas/nueva(apiario=${r.apiario().id})}">Agregar la primera</a></p>
+                            <a th:href="@{/colmenas/nueva(apiario=${r.apiario().id})}">Agrega la primera colmena</a></p>
                     </div>
 
                     <div class="card" th:if="${r.seleccionada() != null}">
                         <div class="eyebrow">Colmena seleccionada</div>
                         <div style="display:flex;justify-content:space-between;align-items:center">
-                            <h1 th:text="${r.seleccionada().codigo}">C-08</h1>
+                            <h2 class="titulo-grande" th:text="${r.seleccionada().codigo}">C-08</h2>
                             <span class="pill" th:classappend="${r.seleccionada().claseEstado}" th:text="${r.seleccionada().estadoTexto}">Sana</span>
                         </div>
                         <dl class="datos">
@@ -113,7 +116,7 @@
                     <div class="card">
                         <h2>Cada cosecha cuenta</h2>
                         <p class="muted" style="margin:0 0 6px">Kilos por cosecha · últimas 6</p>
-                        <div class="vacio" th:if="${#lists.isEmpty(r.barras())}">Aún no hay cosechas registradas.</div>
+                        <div class="vacio" th:if="${#lists.isEmpty(r.barras())}">Aún no hay cosechas. Elige una colmena en el panal y usa el botón Registrar cosecha.</div>
                         <div th:unless="${#lists.isEmpty(r.barras())}">
                             <div class="barras">
                                 <div class="col" th:each="b : ${r.barras()}">

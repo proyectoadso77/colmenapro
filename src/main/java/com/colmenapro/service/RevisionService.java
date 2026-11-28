@@ -12,6 +12,10 @@ import com.colmenapro.domain.Colmena;
 import com.colmenapro.domain.Revision;
 import com.colmenapro.dto.FiltroRevision;
 
+/**
+ * Implementación de {@link IRevisionService}. Al registrar una revisión actualiza
+ * el estado de la colmena, que es lo que pinta el color de cada hexágono del panal.
+ */
 @Service
 public class RevisionService implements IRevisionService {
 

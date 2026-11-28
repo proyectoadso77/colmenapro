@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrarse')}"></head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="login">
+    <div class="login-izq">
+        <a class="brand" th:href="@{/}"><img class="brand-logo" th:src="@{/img/logo.png}" alt=""><span class="brand-name">ColmenaPro</span></a>
+        <div class="login-texto">
+            <div class="eyebrow">Hecho para la apicultura colombiana</div>
+            <p class="lema">Todo lo que cuidas, en una sola colmena.</p>
+            <p>De la primera revisión a la última venta. Más claridad para ti. Más futuro para tu apiario.</p>
+        </div>
+    </div>
+    <main class="login-der" id="contenido">
+        <div class="login-caja card">
+            <div class="eyebrow">Empieza con ColmenaPro</div>
+            <h1 style="font-size:32px">Crea tu cuenta</h1>
+            <p class="muted">Después de registrarte, el administrador activará tu cuenta y te asignará tu apiario.</p>
+
+            <div th:replace="~{fragments/layout :: avisos}"></div>
+
+            <form id="form-registro" th:action="@{/registro}" th:object="${form}" method="post" th:attr="data-disponible=@{/registro/disponible}">
+                <p th:replace="~{fragments/layout :: nota-obligatorio}"></p>
+                <div class="campo">
+                    <label for="nombre">Nombre completo <span class="req" aria-hidden="true">*</span></label>
+                    <input type="text" id="nombre" th:field="*{nombre}" autocomplete="name" autofocus
+                           required minlength="3" maxlength="80" pattern="[\p{L} ]+" title="Solo letras y espacios, de 3 a 80 caracteres."
+                           th:errorclass="con-error"
+                           th:aria-invalid="${#fields.hasErrors('nombre')} ? 'true'"
+                           th:aria-describedby="'nombre-ayuda nombre-vivo' + (${#fields.hasErrors('nombre')} ? ' nombre-error' : '')">
+                    <small class="ayuda" id="nombre-ayuda">Solo letras y espacios, de 3 a 80 caracteres.</small>
+                    <span class="error-campo" id="nombre-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                    <span class="vivo" id="nombre-vivo" aria-live="polite"></span>
+                </div>
+                <div class="campo">
+                    <label for="username">Usuario <span class="req" aria-hidden="true">*</span></label>
+                    <input type="text" id="username" th:field="*{username}" autocomplete="username" autocapitalize="none" spellcheck="false"
+                           required minlength="4" maxlength="20" pattern="(?=.*[a-z])(?=.*\d)[a-z][a-z0-9._]{3,19}" title="De 4 a 20 caracteres. Empieza con una letra e incluye letras y números."
+                           th:errorclass="con-error"
+                           th:aria-invalid="${#fields.hasErrors('username')} ? 'true'"
+                           th:aria-describedby="'username-ayuda username-vivo' + (${#fields.hasErrors('username')} ? ' username-error' : '')">
+                    <small class="ayuda" id="username-ayuda">De 4 a 20 caracteres. Empieza con una letra e incluye letras y números.</small>
+                    <span class="error-campo" id="username-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+                    <span class="vivo" id="username-vivo" aria-live="polite"></span>
+                </div>
+                <div class="campo">
+                    <label for="clave">Contraseña <span class="req" aria-hidden="true">*</span></label>
+                    <input type="password" id="clave" th:field="*{clave}" autocomplete="new-password"
+                           required minlength="8" maxlength="72" pattern="(?=.*\p{L})(?=.*\d).+" title="Mínimo 8 caracteres, con al menos una letra y un número."
+                           th:errorclass="con-error"
+                           th:aria-invalid="${#fields.hasErrors('clave')} ? 'true'"
+                           th:aria-describedby="'clave-ayuda clave-vivo' + (${#fields.hasErrors('clave')} ? ' clave-error' : '')">
+                    <ul class="reglas" id="clave-ayuda" aria-label="Requisitos de la contraseña">
+                        <li data-regla="largo"><span class="marca" aria-hidden="true">○</span> Mínimo 8 caracteres<span class="sr-only"> (pendiente)</span></li>
+                        <li data-regla="letra"><span class="marca" aria-hidden="true">○</span> Al menos una letra<span class="sr-only"> (pendiente)</span></li>
+                        <li data-regla="numero"><span class="marca" aria-hidden="true">○</span> Al menos un número<span class="sr-only"> (pendiente)</span></li>
+                    </ul>
+                    <span class="error-campo" id="clave-error" th:if="${#fields.hasErrors('clave')}" th:errors="*{clave}"></span>
+                    <span class="vivo" id="clave-vivo" aria-live="polite"></span>
+                </div>
+                <div class="campo">
+                    <label for="confirmarClave">Confirmar contraseña <span class="req" aria-hidden="true">*</span></label>
+                    <input type="password" id="confirmarClave" th:field="*{confirmarClave}" autocomplete="new-password"
+                           required minlength="8" maxlength="72"
+                           th:errorclass="con-error"
+                           th:aria-invalid="${#fields.hasErrors('confirmarClave')} ? 'true'"
+                           th:aria-describedby="'confirmarClave-vivo' + (${#fields.hasErrors('confirmarClave')} ? ' confirmarClave-error' : '')">
+                    <span class="error-campo" id="confirmarClave-error" th:if="${#fields.hasErrors('confirmarClave')}" th:errors="*{confirmarClave}"></span>
+                    <span class="vivo" id="confirmarClave-vivo" aria-live="polite"></span>
+                </div>
+                <button type="submit" id="btn-registro" class="btn btn-primario" style="width:100%;margin-top:6px">Crear mi cuenta →</button>
+            </form>
+            <p>¿Ya tienes cuenta? <a th:href="@{/login}">Inicia sesión</a></p>
+            <p style="margin-bottom:0"><a th:href="@{/}">← Volver al inicio</a></p>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/registro.js}"></script>
+</body>
+</html>

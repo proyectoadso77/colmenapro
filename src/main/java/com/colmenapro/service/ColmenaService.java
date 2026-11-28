@@ -12,6 +12,10 @@ import com.colmenapro.dao.CosechaDao;
 import com.colmenapro.dao.RevisionDao;
 import com.colmenapro.domain.Colmena;
 
+/**
+ * Implementación de {@link IColmenaService}. Revisa el permiso por apiario en cada
+ * operación y no deja eliminar colmenas con revisiones o cosechas.
+ */
 @Service
 public class ColmenaService implements IColmenaService {
 

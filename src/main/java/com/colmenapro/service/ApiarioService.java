@@ -12,6 +12,12 @@ import com.colmenapro.dao.ColmenaDao;
 import com.colmenapro.dao.UsuarioDao;
 import com.colmenapro.domain.Apiario;
 
+/**
+ * Implementación de {@link IApiarioService} con Spring Data (ApiarioDao).
+ * Patrón Facade: el controlador solo llama a este servicio, que reúne el acceso a
+ * datos, los permisos ({@link Acceso}) y las reglas de negocio. Los métodos con
+ * {@code @Transactional} se ejecutan a través de un Proxy que Spring crea alrededor del bean.
+ */
 @Service
 public class ApiarioService implements IApiarioService {
 

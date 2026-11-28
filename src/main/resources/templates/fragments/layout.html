@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
@@ -9,32 +9,59 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" th:href="@{/img/favicon.png}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!-- Marca que hay JavaScript: solo así el menú se pliega en pantallas pequeñas -->
+    <script>document.documentElement.classList.add('js');</script>
 </head>
 
 <body>
 
+<!--
+    Menú lateral. Cada página le pasa "activo" (panel, apiarios, ...) para marcar
+    la página actual con la clase active y aria-current="page" (lo leen los lectores de pantalla).
+    th:aria-current con valor null no escribe el atributo.
+-->
 <aside th:fragment="sidebar(activo)" class="sidebar">
-    <a class="brand" th:href="@{/panel}"><img class="brand-logo" th:src="@{/img/logo.png}" alt="ColmenaPro"><span class="brand-name">ColmenaPro</span></a>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <div class="sidebar-cab">
+        <!-- alt vacío: el nombre ColmenaPro ya está escrito al lado del logo -->
+        <a class="brand" th:href="@{/panel}"><img class="brand-logo" th:src="@{/img/logo.png}" alt=""><span class="brand-name">ColmenaPro</span></a>
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-principal">Menú</button>
+    </div>
     <div class="brand-sub">Tu campo, en equilibrio</div>
-    <a class="nav-item" th:href="@{/}">Inicio</a>
-    <div class="nav-title">Gestión apícola</div>
-    <a class="nav-item" th:classappend="${activo == 'panel'} ? 'active'" th:href="@{/panel}">Panel</a>
-    <a class="nav-item" th:classappend="${activo == 'apiarios'} ? 'active'" th:href="@{/apiarios}">Apiarios</a>
-    <a class="nav-item" th:classappend="${activo == 'revisiones'} ? 'active'" th:href="@{/revisiones}">Revisiones</a>
-    <a class="nav-item" th:classappend="${activo == 'cosechas'} ? 'active'" th:href="@{/cosechas}">Cosechas</a>
-    <a class="nav-item" th:classappend="${activo == 'lotes'} ? 'active'" th:href="@{/lotes}">Lotes</a>
-    <span class="nav-item off">Ventas <small>Etapa 3</small></span>
-    <span class="nav-item off">Clientes <small>Etapa 3</small></span>
-    <span class="nav-item off">Costos <small>Etapa 3</small></span>
+    <nav id="menu-principal" class="menu-principal" aria-label="Menú principal">
+        <a class="nav-item" th:href="@{/}">Inicio</a>
+        <div class="nav-title">Gestión apícola</div>
+        <a class="nav-item" th:classappend="${activo == 'panel'} ? 'active'" th:aria-current="${activo == 'panel'} ? 'page'" th:href="@{/panel}">Panel</a>
+        <a class="nav-item" th:classappend="${activo == 'apiarios'} ? 'active'" th:aria-current="${activo == 'apiarios'} ? 'page'" th:href="@{/apiarios}">Apiarios</a>
+        <a class="nav-item" th:classappend="${activo == 'revisiones'} ? 'active'" th:aria-current="${activo == 'revisiones'} ? 'page'" th:href="@{/revisiones}">Revisiones</a>
+        <a class="nav-item" th:classappend="${activo == 'cosechas'} ? 'active'" th:aria-current="${activo == 'cosechas'} ? 'page'" th:href="@{/cosechas}">Cosechas</a>
+        <a class="nav-item" th:classappend="${activo == 'lotes'} ? 'active'" th:aria-current="${activo == 'lotes'} ? 'page'" th:href="@{/lotes}">Lotes</a>
+        <span class="nav-item off" title="Próximamente">Ventas <small>Etapa 3</small></span>
+        <span class="nav-item off" title="Próximamente">Clientes <small>Etapa 3</small></span>
+        <span class="nav-item off" title="Próximamente">Costos <small>Etapa 3</small></span>
+        <div class="nav-title" th:if="${esAdmin}">Administración</div>
+        <a class="nav-item" th:if="${esAdmin}" th:classappend="${activo == 'usuarios'} ? 'active'" th:aria-current="${activo == 'usuarios'} ? 'page'" th:href="@{/usuarios}">Usuarios</a>
+    </nav>
     <div class="side-note">
         <strong>Cultivemos juntos</strong>
         Cada dato cuida tu próxima cosecha.
     </div>
+    <script>
+        // Botón "Menú" en pantallas pequeñas: abre y cierra el menú y avisa su estado (aria-expanded).
+        (function () {
+            var boton = document.querySelector('.menu-btn');
+            var menu = document.getElementById('menu-principal');
+            boton.addEventListener('click', function () {
+                var abierto = menu.classList.toggle('abierto');
+                boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+            });
+        })();
+    </script>
 </aside>
 
 <header th:fragment="topbar" class="topbar">
     <a class="btn btn-mini" th:href="@{/}">← Inicio</a>
-    <select th:if="${#lists.size(listaApiarios) > 1}" onchange="if (this.value) location.href='/apiarios/' + this.value" aria-label="Apiario">
+    <select th:if="${#lists.size(listaApiarios) > 1}" onchange="if (this.value) location.href='/apiarios/' + this.value" aria-label="Ir a un apiario">
         <option value="">Ir a un apiario…</option>
         <option th:each="a : ${listaApiarios}" th:value="${a.id}" th:text="${a.nombre}">La Esperanza</option>
     </select>
@@ -49,10 +76,14 @@
     </form>
 </header>
 
+<!-- Mensajes después de guardar o eliminar. role="status" lo anuncia sin interrumpir; role="alert" de inmediato. -->
 <div th:fragment="avisos">
-    <div class="aviso ok" th:if="${ok}" th:text="${ok}">Guardado.</div>
-    <div class="aviso error" th:if="${error}" th:text="${error}">Error.</div>
+    <div class="aviso ok" role="status" th:if="${ok}" th:text="${ok}">Guardado.</div>
+    <div class="aviso error" role="alert" th:if="${error}" th:text="${error}">Error.</div>
 </div>
+
+<!-- Nota que acompaña a los formularios con campos obligatorios -->
+<p th:fragment="nota-obligatorio" class="nota-req"><span class="req" aria-hidden="true">*</span> Campo obligatorio</p>
 
 </body>
 </html>

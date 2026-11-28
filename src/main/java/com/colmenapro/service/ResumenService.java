@@ -20,6 +20,10 @@ import com.colmenapro.domain.Colmena;
 import com.colmenapro.domain.Cosecha;
 import com.colmenapro.domain.Revision;
 
+/**
+ * Implementación de {@link IResumenService}. Calcula los números del panel y de
+ * la página de apiarios a partir de colmenas, revisiones y cosechas.
+ */
 @Service
 public class ResumenService implements IResumenService {
 

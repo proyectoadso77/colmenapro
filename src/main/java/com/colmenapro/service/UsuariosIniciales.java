@@ -33,6 +33,11 @@ public class UsuariosIniciales implements CommandLineRunner {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    /**
+     * Crea los perfiles y los usuarios de prueba que falten.
+     *
+     * @param args argumentos de arranque (no se usan)
+     */
     @Override
     @Transactional
     public void run(String... args) {

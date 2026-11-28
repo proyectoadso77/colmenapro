@@ -11,12 +11,25 @@ import org.springframework.transaction.annotation.Transactional;
 import com.colmenapro.dao.UsuarioDao;
 import com.colmenapro.domain.Usuario;
 
+/**
+ * Le dice a Spring Security cómo cargar un usuario desde la tabla usuario.
+ * Patrón Builder: arma el usuario de Spring paso a paso con User.builder()
+ * (username, password, roles, disabled) y lo termina con build().
+ */
 @Service
 public class UsuarioDetailsService implements UserDetailsService {
 
     @Autowired
     private UsuarioDao usuarioDao;
 
+    /**
+     * Carga el usuario para el inicio de sesión. El rol sale del perfil (ADMIN o
+     * APICULTOR) y un usuario con activo = false queda deshabilitado (no puede entrar).
+     *
+     * @param username nombre de usuario que se escribió en el login
+     * @return los datos del usuario para Spring Security
+     * @throws UsernameNotFoundException si no existe un usuario con ese nombre
+     */
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {

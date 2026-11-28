@@ -1,0 +1,83 @@
+/* =========================================================
+   ColmenaPro · Tarjetas de planes con selector Mensual / Anual
+   (templates/fragments/planes.html).
+   Se usa en inicio.html y precios.html; se carga después de style.css
+   e inicio.css (usa sus variables: --honey, --brown, --ini-hex...).
+   ========================================================= */
+
+.pre-planes { width: 100%; }
+
+/* ---------- Selector Mensual / Anual (solo CSS) ---------- */
+.pre-radio { position: absolute; opacity: 0; pointer-events: none; }
+.pre-periodo { width: fit-content; margin: 36px auto 48px; display: flex; gap: 4px; padding: 5px; background: var(--card); border: 1px solid var(--sand); border-radius: 999px; }
+.pre-periodo label { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.pre-regalo { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--honey-soft); color: var(--brown); }
+#pre-mensual:checked ~ .pre-periodo label[for="pre-mensual"],
+#pre-anual:checked ~ .pre-periodo label[for="pre-anual"] { background: var(--ini-oscuro); color: var(--ini-claro); }
+#pre-anual:checked ~ .pre-periodo .pre-regalo { background: var(--honey); color: var(--ink); }
+#pre-mensual:focus-visible ~ .pre-periodo label[for="pre-mensual"],
+#pre-anual:focus-visible ~ .pre-periodo label[for="pre-anual"] { outline: 3px solid var(--honey); outline-offset: 2px; }
+
+.pre-solo-anual { display: none; }
+#pre-anual:checked ~ .pre-grid .pre-solo-anual { display: block; }
+#pre-anual:checked ~ .pre-grid .pre-solo-mensual { display: none; }
+
+/* ---------- Tarjetas de planes ---------- */
+.pre-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; align-items: stretch; }
+.pre-plan { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--sand); border-radius: 20px; padding: 28px 24px; }
+.pre-plan h3 { font-size: 24px; margin: 16px 0 4px; }
+.pre-plan-para { margin: 0; color: var(--muted); font-size: 15px; min-height: 2.9em; }
+.pre-plan-icono { display: flex; gap: 3px; height: 22px; }
+.pre-plan-icono i { width: 25px; height: 22px; background: var(--honey); clip-path: var(--ini-hex); }
+.pre-plan-icono i:nth-child(2) { background: var(--brown); }
+.pre-plan-icono i:nth-child(3) { background: var(--sana); }
+.pre-plan-icono i:nth-child(4) { background: var(--ini-oscuro); }
+
+/* Altura fija para que los botones queden alineados en mensual y en anual */
+.pre-precio { margin: 18px 0 20px; min-height: 86px; color: var(--ink); }
+.pre-precio strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 34px; line-height: 1.1; color: var(--brown); letter-spacing: -.01em; }
+.pre-precio span { display: block; margin-top: 2px; font-weight: 600; color: var(--muted); font-size: 15px; }
+.pre-precio small { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+.pre-btn { text-align: center; }
+
+.pre-lista { list-style: none; margin: 22px 0 0; padding: 22px 0 0; border-top: 1px dashed var(--sand); display: grid; gap: 10px; font-size: 15px; }
+.pre-lista li { position: relative; padding-left: 22px; line-height: 1.45; }
+.pre-lista li::before { content: ""; position: absolute; left: 0; top: .32em; width: 12px; height: 11px; background: var(--honey); clip-path: var(--ini-hex); }
+.pre-lista .pre-pronto { color: var(--muted); }
+.pre-lista .pre-pronto::before { background: var(--sinrev); }
+.pre-marca-pronto { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #5E574F; background: #EEEBE6; border: 1px solid #DDD7CE; border-radius: 6px; padding: 1px 7px; margin-top: 2px; white-space: nowrap; }
+
+/* Apiario Pro, destacado */
+.pre-plan-destacado { background: var(--honey-soft); border: 2px solid var(--honey); box-shadow: 0 24px 48px -24px rgba(107, 74, 31, .45); }
+.pre-plan-destacado .pre-plan-para,
+.pre-plan-destacado .pre-precio span,
+.pre-plan-destacado .pre-precio small,
+.pre-plan-destacado .pre-lista .pre-pronto { color: var(--brown); }   /* --muted no alcanza 4.5:1 sobre miel claro */
+.pre-plan-destacado .pre-lista { border-top-color: rgba(107, 74, 31, .3); }
+.pre-plan-destacado .pre-lista li::before { background: var(--brown); }
+.pre-plan-destacado .pre-lista .pre-pronto::before { background: var(--sinrev); }
+.pre-recomendado { position: absolute; top: -14px; left: 24px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--ini-oscuro); color: var(--ini-miel-claro); border-radius: 999px; padding: 5px 12px; }
+
+.pre-nota { margin: 32px auto 0; text-align: center; font-size: 14px; color: var(--muted); max-width: 620px; }
+
+/* ---------- Movimiento (solo si la persona no pidió reducirlo) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .pre-plan { transition: transform .18s ease, box-shadow .18s ease; }
+  .pre-plan:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -18px rgba(107, 74, 31, .35); }
+  .pre-periodo label { transition: background-color .18s ease, color .18s ease; }
+  #pre-anual:checked ~ .pre-grid .pre-solo-anual,
+  #pre-mensual:checked ~ .pre-grid .pre-solo-mensual { animation: ini-aparecer .25s ease; }
+}
+
+/* ---------- Tableta ---------- */
+@media (max-width: 1024px) {
+  .pre-grid { grid-template-columns: 1fr 1fr; row-gap: 32px; }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 760px) {
+  .pre-periodo { margin: 28px auto 40px; }
+  .pre-periodo label { padding: 10px 14px; }
+  .pre-grid { grid-template-columns: 1fr; }
+  .pre-plan-para, .pre-precio { min-height: 0; }
+}

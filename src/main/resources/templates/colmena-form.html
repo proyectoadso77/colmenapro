@@ -1,43 +1,58 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Colmena')}"></head>
+<head th:replace="~{fragments/layout :: head(${colmena.id == null} ? 'Nueva colmena' : 'Editar colmena ' + ${colmena.codigo})}"></head>
 <body>
 <div class="app">
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
             <div class="page-head">
                 <div>
-                    <div class="eyebrow">Colmenas / <span th:text="${colmena.id == null ? 'Nueva' : 'Editar'}">Nueva</span></div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li><a th:href="@{/apiarios}">Apiarios</a></li>
+                        <li th:if="${colmena.apiario != null and colmena.apiario.id != null and colmena.apiario.nombre != null}">
+                            <a th:href="@{/apiarios/{id}(id=${colmena.apiario.id})}" th:text="${colmena.apiario.nombre}">La Esperanza</a></li>
+                        <li aria-current="page" th:text="${colmena.id == null ? 'Nueva colmena' : 'Editar ' + colmena.codigo}">Nueva colmena</li>
+                    </ol></nav>
                     <h1 th:text="${colmena.id == null ? 'Nueva colmena' : 'Editar colmena'}">Nueva colmena</h1>
                 </div>
             </div>
-            <form class="card" th:action="@{/colmenas/guardar}" th:object="${colmena}" method="post">
-
+            <form class="card" th:action="@{/colmenas/guardar}" th:object="${colmena}" method="post" novalidate>
+                <p th:replace="~{fragments/layout :: nota-obligatorio}"></p>
                 <input type="hidden" th:field="*{id}">
                 <div class="form-grid">
                     <div class="campo">
-                        <label for="apiario">Apiario</label>
-                        <select id="apiario" th:field="*{apiario.id}">
+                        <label for="apiario">Apiario <span class="req" aria-hidden="true">*</span></label>
+                        <select id="apiario" th:field="*{apiario.id}" required th:classappend="${#fields.hasErrors('apiario')} ? 'con-error'"
+                                th:aria-invalid="${#fields.hasErrors('apiario')} ? 'true'" th:aria-describedby="${#fields.hasErrors('apiario')} ? 'apiario-error'">
                             <option value="">Selecciona un apiario…</option>
                             <option th:each="a : ${apiarios}" th:value="${a.id}" th:text="${a.nombre}">La Esperanza</option>
                         </select>
-                        <span class="error-campo" th:if="${#fields.hasErrors('apiario')}" th:errors="*{apiario}"></span>
+                        <span class="error-campo" id="apiario-error" th:if="${#fields.hasErrors('apiario')}" th:errors="*{apiario}"></span>
                     </div>
                     <div class="campo">
-                        <label for="codigo">Código de la colmena</label>
-                        <input type="text" id="codigo" th:field="*{codigo}" placeholder="C-19">
-                        <span class="error-campo" th:if="${#fields.hasErrors('codigo')}" th:errors="*{codigo}"></span>
+                        <label for="codigo">Código de la colmena <span class="req" aria-hidden="true">*</span></label>
+                        <input type="text" id="codigo" th:field="*{codigo}" placeholder="C-19" required th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('codigo')} ? 'true'"
+                               th:aria-describedby="'codigo-ayuda' + (${#fields.hasErrors('codigo')} ? ' codigo-error' : '')">
+                        <small class="ayuda" id="codigo-ayuda">Cómo identificas la colmena en el apiario. Ej.: C-19.</small>
+                        <span class="error-campo" id="codigo-error" th:if="${#fields.hasErrors('codigo')}" th:errors="*{codigo}"></span>
                     </div>
                     <div class="campo">
                         <label for="tipo">Tipo de colmena</label>
-                        <input type="text" id="tipo" th:field="*{tipo}">
+                        <input type="text" id="tipo" th:field="*{tipo}" aria-describedby="tipo-ayuda">
+                        <small class="ayuda" id="tipo-ayuda">Modelo de la caja. Ej.: Langstroth, Top bar.</small>
                     </div>
                     <div class="campo">
                         <label for="cuadros">Cuadros</label>
-                        <input type="number" id="cuadros" th:field="*{cuadros}">
-                        <span class="error-campo" th:if="${#fields.hasErrors('cuadros')}" th:errors="*{cuadros}"></span>
+                        <input type="number" id="cuadros" th:field="*{cuadros}" min="1" max="30" th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('cuadros')} ? 'true'"
+                               th:aria-describedby="'cuadros-ayuda' + (${#fields.hasErrors('cuadros')} ? ' cuadros-error' : '')">
+                        <small class="ayuda" id="cuadros-ayuda">Cuántos marcos tiene la cámara de cría (de 1 a 30). Lo usual es 10.</small>
+                        <span class="error-campo" id="cuadros-error" th:if="${#fields.hasErrors('cuadros')}" th:errors="*{cuadros}"></span>
                     </div>
                     <div class="campo">
                         <label for="fechaInstalacion">Fecha de instalación</label>
@@ -45,7 +60,8 @@
                     </div>
                     <div class="campo">
                         <label for="reinaAnio">Año de la reina</label>
-                        <input type="number" id="reinaAnio" th:field="*{reinaAnio}">
+                        <input type="number" id="reinaAnio" th:field="*{reinaAnio}" min="2000" max="2100" aria-describedby="reinaAnio-ayuda">
+                        <small class="ayuda" id="reinaAnio-ayuda">Año en que nació o se introdujo la reina. Ayuda a saber cuándo cambiarla (cada 2 o 3 años).</small>
                     </div>
                 </div>
                 <div class="barra-form">

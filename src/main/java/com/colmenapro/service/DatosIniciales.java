@@ -20,6 +20,11 @@ import com.colmenapro.domain.Cosecha;
 import com.colmenapro.domain.Lote;
 import com.colmenapro.domain.Revision;
 
+/**
+ * Al arrancar, si la base de datos no tiene apiarios, crea datos de ejemplo
+ * (apiarios, colmenas, revisiones, cosechas y lotes) para poder probar el sistema.
+ * Si ya hay apiarios no hace nada, así nunca borra ni duplica datos.
+ */
 @Component
 @Order(1)
 public class DatosIniciales implements CommandLineRunner {
@@ -35,6 +40,11 @@ public class DatosIniciales implements CommandLineRunner {
     @Autowired
     private LoteDao loteDao;
 
+    /**
+     * Crea los datos de ejemplo solo si no hay apiarios.
+     *
+     * @param args argumentos de arranque (no se usan)
+     */
     @Override
     @Transactional
     public void run(String... args) {

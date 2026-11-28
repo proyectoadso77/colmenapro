@@ -12,6 +12,11 @@ import com.colmenapro.domain.Usuario;
 import com.colmenapro.service.Acceso;
 import com.colmenapro.service.IApiarioService;
 
+/**
+ * Agrega a todas las páginas los datos de la sesión: nombre del usuario, si es
+ * administrador (para mostrar u ocultar opciones del menú), su rol y la lista de
+ * apiarios que puede ver.
+ */
 @ControllerAdvice
 public class AtributosGlobales {
 
@@ -22,6 +27,12 @@ public class AtributosGlobales {
     @Autowired
     private Acceso acceso;
 
+    /**
+     * Se ejecuta antes de cada controlador. Sin sesión (páginas públicas) no agrega nada.
+     *
+     * @param model          modelo de la vista
+     * @param authentication sesión actual, o null si nadie inició sesión
+     */
     @ModelAttribute
     public void datosDeSesion(Model model, Authentication authentication) {
         if (authentication == null || authentication instanceof AnonymousAuthenticationToken

@@ -1,31 +1,40 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Apiario')}"></head>
+<head th:replace="~{fragments/layout :: head(${apiario.id == null} ? 'Nuevo apiario' : 'Editar apiario ' + ${apiario.nombre})}"></head>
 <body>
 <div class="app">
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
             <div class="page-head">
                 <div>
-                    <div class="eyebrow">Apiarios / <span th:text="${apiario.id == null ? 'Nuevo' : 'Editar'}">Nuevo</span></div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li><a th:href="@{/apiarios}">Apiarios</a></li>
+                        <li aria-current="page" th:text="${apiario.id == null ? 'Nuevo' : 'Editar'}">Nuevo</li>
+                    </ol></nav>
                     <h1 th:text="${apiario.id == null ? 'Nuevo apiario' : 'Editar apiario'}">Nuevo apiario</h1>
                 </div>
             </div>
-            <form class="card" th:action="@{/apiarios/guardar}" th:object="${apiario}" method="post">
+            <!-- novalidate: los errores los muestra el servidor junto a cada campo, en español -->
+            <form class="card" th:action="@{/apiarios/guardar}" th:object="${apiario}" method="post" novalidate>
+                <p th:replace="~{fragments/layout :: nota-obligatorio}"></p>
                 <input type="hidden" th:field="*{id}">
                 <input type="hidden" th:field="*{fechaCreacion}">
                 <div class="form-grid">
                     <div class="campo">
-                        <label for="nombre">Nombre del apiario</label>
-                        <input type="text" id="nombre" th:field="*{nombre}">
-                        <span class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                        <label for="nombre">Nombre del apiario <span class="req" aria-hidden="true">*</span></label>
+                        <input type="text" id="nombre" th:field="*{nombre}" required th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('nombre')} ? 'true'" th:aria-describedby="${#fields.hasErrors('nombre')} ? 'nombre-error'">
+                        <span class="error-campo" id="nombre-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
                     </div>
                     <div class="campo">
-                        <label for="municipio">Municipio</label>
-                        <input type="text" id="municipio" th:field="*{municipio}">
-                        <span class="error-campo" th:if="${#fields.hasErrors('municipio')}" th:errors="*{municipio}"></span>
+                        <label for="municipio">Municipio <span class="req" aria-hidden="true">*</span></label>
+                        <input type="text" id="municipio" th:field="*{municipio}" required th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('municipio')} ? 'true'" th:aria-describedby="${#fields.hasErrors('municipio')} ? 'municipio-error'">
+                        <span class="error-campo" id="municipio-error" th:if="${#fields.hasErrors('municipio')}" th:errors="*{municipio}"></span>
                     </div>
                     <div class="campo">
                         <label for="departamento">Departamento</label>
@@ -37,16 +46,21 @@
                     </div>
                     <div class="campo">
                         <label for="altitud">Altitud (m s. n. m.)</label>
-                        <input type="number" id="altitud" th:field="*{altitud}">
-                        <span class="error-campo" th:if="${#fields.hasErrors('altitud')}" th:errors="*{altitud}"></span>
+                        <input type="number" id="altitud" th:field="*{altitud}" min="0" max="6000" th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('altitud')} ? 'true'"
+                               th:aria-describedby="'altitud-ayuda' + (${#fields.hasErrors('altitud')} ? ' altitud-error' : '')">
+                        <small class="ayuda" id="altitud-ayuda">Metros sobre el nivel del mar. Ej.: 2125.</small>
+                        <span class="error-campo" id="altitud-error" th:if="${#fields.hasErrors('altitud')}" th:errors="*{altitud}"></span>
                     </div>
                     <div class="campo">
                         <label for="floracion">Floración</label>
-                        <input type="text" id="floracion" th:field="*{floracion}">
+                        <input type="text" id="floracion" th:field="*{floracion}" aria-describedby="floracion-ayuda">
+                        <small class="ayuda" id="floracion-ayuda">Plantas que visitan tus abejas. Ej.: café, cítricos, multifloral.</small>
                     </div>
                     <div class="campo ancho">
                         <label for="responsable">Responsable</label>
-                        <input type="text" id="responsable" th:field="*{responsable}">
+                        <input type="text" id="responsable" th:field="*{responsable}" aria-describedby="responsable-ayuda">
+                        <small class="ayuda" id="responsable-ayuda">Persona a cargo del apiario. Aparece en la página de origen del lote.</small>
                     </div>
                 </div>
                 <div class="barra-form">

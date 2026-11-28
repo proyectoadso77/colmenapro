@@ -27,6 +27,9 @@ import com.colmenapro.service.NegocioException;
 
 import jakarta.validation.Valid;
 
+/**
+ * Páginas de colmenas (/colmenas): ficha, crear, editar y eliminar.
+ */
 @Controller
 @RequestMapping("/colmenas")
 public class ColmenaController {
@@ -45,6 +48,13 @@ public class ColmenaController {
     @Autowired
     private ICosechaService cosechaService;
 
+    /**
+     * Ficha de una colmena: estado, revisiones y cosechas.
+     *
+     * @param id    id de la colmena
+     * @param model modelo de la vista
+     * @return la vista colmena-detalle.html, o la lista de apiarios si no existe
+     */
     @GetMapping("/{id}")
     public String ficha(@PathVariable Integer id, Model model) {
         Colmena colmena = colmenaService.buscar(id);
@@ -63,6 +73,13 @@ public class ColmenaController {
         return "colmena-detalle";
     }
 
+    /**
+     * Formulario para crear una colmena.
+     *
+     * @param apiario id del apiario elegido de antemano (opcional)
+     * @param model   modelo de la vista
+     * @return la vista colmena-form.html
+     */
     @GetMapping("/nueva")
     public String nueva(@RequestParam(required = false) Integer apiario, Model model) {
         Colmena colmena = new Colmena();
@@ -77,6 +94,13 @@ public class ColmenaController {
         return formulario(colmena, model);
     }
 
+    /**
+     * Formulario con los datos de una colmena.
+     *
+     * @param id    id de la colmena
+     * @param model modelo de la vista
+     * @return la vista colmena-form.html, o la lista de apiarios si no existe
+     */
     @GetMapping("/editar/{id}")
     public String editar(@PathVariable Integer id, Model model) {
         Colmena colmena = colmenaService.buscar(id);
@@ -86,6 +110,15 @@ public class ColmenaController {
         return formulario(colmena, model);
     }
 
+    /**
+     * Guarda la colmena. Revisa que el código no esté repetido en el apiario.
+     *
+     * @param colmena   datos del formulario
+     * @param resultado errores de validación (@Valid)
+     * @param model     modelo de la vista
+     * @param aviso     mensaje de éxito para la ficha
+     * @return redirección a la ficha de la colmena, o el formulario con errores
+     */
     @PostMapping("/guardar")
     public String guardar(@Valid Colmena colmena, BindingResult resultado, Model model, RedirectAttributes aviso) {
         Integer apiarioId = colmena.getApiario() == null ? null : colmena.getApiario().getId();
@@ -105,6 +138,13 @@ public class ColmenaController {
         return "redirect:/colmenas/" + colmena.getId();
     }
 
+    /**
+     * Elimina una colmena sin revisiones ni cosechas.
+     *
+     * @param id    id de la colmena
+     * @param aviso mensaje de éxito o de error
+     * @return redirección al apiario (o a la ficha si no se pudo eliminar)
+     */
     @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable Integer id, RedirectAttributes aviso) {
         Colmena colmena = colmenaService.buscar(id);

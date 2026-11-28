@@ -6,11 +6,14 @@
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
             <div th:replace="~{fragments/layout :: avisos}"></div>
             <div class="page-head">
                 <div>
-                    <div class="eyebrow">Origen que se puede comprobar</div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li aria-current="page">Lotes</li>
+                    </ol></nav>
                     <h1>Lotes de miel</h1>
                     <p>Cada lote tiene un código QR que cuenta de dónde viene tu miel.</p>
                 </div>
@@ -27,18 +30,23 @@
                             <span><span th:text="${c.apiario.nombre}">La Esperanza</span> · <span th:text="${c.pesoKg.stripTrailingZeros().toPlainString()}">18</span> kg</span></span>
                         <form th:action="@{/lotes/crear}" method="post" class="acciones">
                             <input type="hidden" name="cosechaId" th:value="${c.id}">
-                            <input type="number" name="frascos" min="1" th:value="${c.pesoKg.intValue() * 2}" style="width:90px" aria-label="Frascos">
-                            <input type="hidden" name="gramos" value="500">
-                            <button type="submit" class="btn btn-primario btn-mini">Crear lote</button>
+                            <label class="campo-mini"><span>Frascos</span>
+                                <input type="number" name="frascos" min="1" required th:value="${c.pesoKg.intValue() * 2}"
+                                       title="Cuántos frascos llenaste con esta cosecha"></label>
+                            <label class="campo-mini"><span>Gramos por frasco</span>
+                                <input type="number" name="gramos" min="1" required value="500"
+                                       title="Peso de miel en cada frasco. Ej.: 250, 500 o 1000 g"></label>
+                            <button type="submit" class="btn btn-primario btn-mini" th:aria-label="'Crear lote de la cosecha ' + ${c.codigo}">Crear lote</button>
                         </form>
                     </div>
                 </div>
             </div>
 
             <div class="card">
-                <p class="vacio" th:if="${#lists.isEmpty(lotes)}">Todavía no hay lotes creados.</p>
-                <table class="tabla" th:unless="${#lists.isEmpty(lotes)}">
-                    <thead><tr><th>Lote</th><th>Cosecha</th><th>Apiario</th><th>Frascos</th><th>Estado</th><th></th></tr></thead>
+                <p class="vacio" th:if="${#lists.isEmpty(lotes)}">Aún no hay lotes. Registra una cosecha y luego conviértela en lote con el botón Crear lote.</p>
+                <div class="tabla-scroll" role="region" tabindex="0" aria-label="Lista de lotes" th:unless="${#lists.isEmpty(lotes)}">
+                <table class="tabla">
+                    <thead><tr><th scope="col">Lote</th><th scope="col">Cosecha</th><th scope="col">Apiario</th><th scope="col">Frascos</th><th scope="col">Estado</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
                     <tbody>
                     <tr th:each="l : ${lotes}">
                         <td><b th:text="${l.codigo}">M-2026-024</b></td>
@@ -46,10 +54,11 @@
                         <td th:text="${l.cosecha.apiario.nombre}">La Esperanza</td>
                         <td><span th:text="${l.frascos}">36</span> × <span th:text="${l.gramosPorFrasco}">500</span> g</td>
                         <td><span class="pill" th:text="${l.estado}">Disponible</span></td>
-                        <td class="acciones-celda"><a th:href="@{/lotes/{id}(id=${l.id})}">Ver lote →</a></td>
+                        <td class="acciones-celda"><a th:href="@{/lotes/{id}(id=${l.id})}" th:aria-label="'Ver el lote ' + ${l.codigo}">Ver lote →</a></td>
                     </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </main>
     </div>

@@ -12,6 +12,10 @@ import com.colmenapro.domain.Colmena;
 import com.colmenapro.domain.Cosecha;
 import com.colmenapro.dto.FiltroCosecha;
 
+/**
+ * Implementación de {@link ICosechaService}. Incluye el filtro multicriterio que
+ * usan la página de cosechas y el reporte en Excel.
+ */
 @Service
 public class CosechaService implements ICosechaService {
 

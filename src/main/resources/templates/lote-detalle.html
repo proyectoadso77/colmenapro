@@ -1,21 +1,25 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head(${lote.codigo})}"></head>
+<head th:replace="~{fragments/layout :: head('Lote ' + ${lote.codigo})}"></head>
 <body>
 <div class="app">
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
             <div th:replace="~{fragments/layout :: avisos}"></div>
             <div class="page-head">
                 <div>
-                    <div class="eyebrow"><a th:href="@{/lotes}">Lotes</a> / <span th:text="${lote.codigo}">M-2026-024</span></div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li><a th:href="@{/lotes}">Lotes</a></li>
+                        <li aria-current="page" th:text="${lote.codigo}">M-2026-024</li>
+                    </ol></nav>
                     <h1 th:text="'Lote ' + ${lote.codigo}">Lote M-2026-024</h1>
                     <p>Origen registrado: del apiario a tu frasco.</p>
                 </div>
                 <div class="acciones">
-                    <a class="btn" th:href="@{/origen/{codigo}(codigo=${lote.codigo})}" target="_blank">Ver página pública</a>
+                    <a class="btn" th:href="@{/origen/{codigo}(codigo=${lote.codigo})}" target="_blank" rel="noopener">Ver página pública <span class="sr-only">(se abre en otra pestaña)</span></a>
                     <a class="btn btn-primario" th:href="@{/lotes/{id}/qr.png(id=${lote.id})}" download>Descargar QR</a>
                 </div>
             </div>
@@ -38,7 +42,7 @@
                 <div class="card qr-caja">
                     <h2>Código QR del lote</h2>
                     <p class="muted">Pégalo en la etiqueta del frasco.</p>
-                    <img th:src="@{/lotes/{id}/qr.png(id=${lote.id})}" alt="Código QR del lote">
+                    <img th:src="@{/lotes/{id}/qr.png(id=${lote.id})}" th:alt="'Código QR del lote ' + ${lote.codigo} + '. Lleva a la página de origen.'" alt="Código QR del lote">
                     <p class="muted" style="font-size:12px;word-break:break-all" th:text="${urlOrigen}">http://localhost:8080/origen/M-2026-024</p>
                 </div>
             </div>

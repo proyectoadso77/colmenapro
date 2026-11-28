@@ -6,15 +6,21 @@
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
             <div th:replace="~{fragments/layout :: avisos}"></div>
             <div class="page-head">
                 <div>
-                    <div class="eyebrow">Cuidado constante</div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li aria-current="page">Revisiones</li>
+                    </ol></nav>
                     <h1>Revisiones</h1>
                     <p>Las visitas a tus colmenas. Filtra por colmena, estado o fechas.</p>
                 </div>
                 <div class="acciones">
+                    <!-- Descarga lo mismo que muestra la tabla: lleva los parámetros del filtro actual -->
+                    <a class="btn" th:href="@{/revisiones/excel(apiario=${filtro.apiario},colmena=${filtro.colmena},estado=${filtro.estado},desde=${filtro.desde},hasta=${filtro.hasta})}"
+                       th:title="${filtro.activo} ? 'Descarga las revisiones que cumplen el filtro actual' : 'Descarga las últimas 30 revisiones'">⬇ Descargar Excel</a>
                     <a class="btn btn-primario" th:href="@{/revisiones/nueva}">+ Registrar revisión</a>
                 </div>
             </div>
@@ -63,10 +69,11 @@
                     <span th:text="${#lists.size(revisiones)}">4</span> revisiones cumplen el filtro.
                 </p>
                 <p class="muted resultado-filtro" th:unless="${filtro.activo}">Mostrando las últimas 30 revisiones. Usa el filtro para buscar más atrás.</p>
-                <p class="vacio" th:if="${#lists.isEmpty(revisiones) and filtro.activo}">Ninguna revisión cumple el filtro.</p>
-                <p class="vacio" th:if="${#lists.isEmpty(revisiones) and !filtro.activo}">Todavía no hay revisiones registradas.</p>
-                <table class="tabla" th:unless="${#lists.isEmpty(revisiones)}">
-                    <thead><tr><th>Fecha</th><th>Apiario</th><th>Colmena</th><th>Estado</th><th>Notas</th></tr></thead>
+                <p class="vacio" th:if="${#lists.isEmpty(revisiones) and filtro.activo}">Ninguna revisión cumple el filtro. Cambia los criterios o usa el botón Limpiar.</p>
+                <p class="vacio" th:if="${#lists.isEmpty(revisiones) and !filtro.activo}">Aún no hay revisiones. Registra la primera con el botón Registrar revisión.</p>
+                <div class="tabla-scroll" role="region" tabindex="0" aria-label="Lista de revisiones" th:unless="${#lists.isEmpty(revisiones)}">
+                <table class="tabla">
+                    <thead><tr><th scope="col">Fecha</th><th scope="col">Apiario</th><th scope="col">Colmena</th><th scope="col">Estado</th><th scope="col">Notas</th></tr></thead>
                     <tbody>
                     <tr th:each="v : ${revisiones}">
                         <td th:text="${#temporals.format(v.fecha, 'dd MMM yyyy')}">22 nov 2026</td>
@@ -77,6 +84,7 @@
                     </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </main>
     </div>

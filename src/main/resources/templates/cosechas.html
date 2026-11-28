@@ -6,15 +6,21 @@
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
             <div th:replace="~{fragments/layout :: avisos}"></div>
             <div class="page-head">
                 <div>
-                    <div class="eyebrow">De tu apiario a tu mesa</div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li aria-current="page">Cosechas</li>
+                    </ol></nav>
                     <h1>Cosechas</h1>
                     <p>Cada cosecha registrada es el primer paso de un lote con origen.</p>
                 </div>
                 <div class="acciones">
+                    <!-- Descarga lo mismo que muestra la tabla: lleva los parámetros del filtro actual -->
+                    <a class="btn" th:href="@{/cosechas/excel(apiario=${filtro.apiario},colmena=${filtro.colmena},desde=${filtro.desde},hasta=${filtro.hasta},tipoMiel=${filtro.tipoMiel},sinLote=${filtro.sinLote})}"
+                       th:title="${filtro.activo} ? 'Descarga las cosechas que cumplen el filtro actual' : 'Descarga todas las cosechas'">⬇ Descargar Excel</a>
                     <a class="btn btn-primario" th:href="@{/cosechas/nueva}">+ Registrar cosecha</a>
                 </div>
             </div>
@@ -88,10 +94,11 @@
                     <span th:text="${#lists.size(cosechas)}">2</span> de <span th:text="${totalCosechas}">3</span> cosechas
                     cumplen el filtro · <span th:text="${kilosFiltro.stripTrailingZeros().toPlainString()}">123</span> kg en total.
                 </p>
-                <p class="vacio" th:if="${#lists.isEmpty(cosechas) and filtro.activo}">Ninguna cosecha cumple el filtro.</p>
-                <p class="vacio" th:if="${#lists.isEmpty(cosechas) and !filtro.activo}">Todavía no hay cosechas registradas.</p>
-                <table class="tabla" th:unless="${#lists.isEmpty(cosechas)}">
-                    <thead><tr><th>Código</th><th>Fecha</th><th>Apiario</th><th>Colmena</th><th>Peso</th><th>Lote</th></tr></thead>
+                <p class="vacio" th:if="${#lists.isEmpty(cosechas) and filtro.activo}">Ninguna cosecha cumple el filtro. Cambia los criterios o usa el botón Limpiar.</p>
+                <p class="vacio" th:if="${#lists.isEmpty(cosechas) and !filtro.activo}">Aún no hay cosechas. Registra la primera con el botón Registrar cosecha.</p>
+                <div class="tabla-scroll" role="region" tabindex="0" aria-label="Lista de cosechas" th:unless="${#lists.isEmpty(cosechas)}">
+                <table class="tabla">
+                    <thead><tr><th scope="col">Código</th><th scope="col">Fecha</th><th scope="col">Apiario</th><th scope="col">Colmena</th><th scope="col">Peso</th><th scope="col">Lote</th></tr></thead>
                     <tbody>
                     <tr th:each="c : ${cosechas}">
                         <td><b th:text="${c.codigo}">COS-024</b></td>
@@ -104,6 +111,7 @@
                     </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </main>
     </div>

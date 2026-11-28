@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head(${apiario.nombre})}"></head>
+<head th:replace="~{fragments/layout :: head('Apiario ' + ${apiario.nombre})}"></head>
 <body>
 <div class="app">
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
             <div th:replace="~{fragments/layout :: avisos}"></div>
             <div class="page-head">
                 <div>
-                    <div class="eyebrow"><a th:href="@{/apiarios}">Apiarios</a> / <span th:text="${apiario.nombre}">La Esperanza</span></div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li><a th:href="@{/apiarios}">Apiarios</a></li>
+                        <li aria-current="page" th:text="${apiario.nombre}">La Esperanza</li>
+                    </ol></nav>
                     <h1 th:text="${apiario.nombre}">La Esperanza</h1>
                     <p><span th:text="${apiario.municipio} + ', ' + ${apiario.departamento}">Rionegro, Antioquia</span>
                         <span th:if="${apiario.altitud != null}"> · <span th:text="${apiario.altitud}">2125</span> m s. n. m.</span>
@@ -27,12 +31,12 @@
                     <h2>El pulso de tus colmenas</h2>
                     <div class="panal">
                         <div class="hex-fila" th:each="fila : ${r.filas()}">
-                            <a class="hexw" th:each="c : ${fila}" th:href="@{/colmenas/{id}(id=${c.id})}">
+                            <a class="hexw" th:each="c : ${fila}" th:href="@{/colmenas/{id}(id=${c.id})}" th:aria-label="'Colmena ' + ${c.codigo} + ', ' + ${c.estadoTexto}">
                                 <span class="hex" th:classappend="${c.claseEstado}"><span th:text="${c.codigo}">C-01</span></span>
                             </a>
                         </div>
                     </div>
-                    <p class="vacio" th:if="${r.total() == 0}">Este apiario todavía no tiene colmenas.</p>
+                    <p class="vacio" th:if="${r.total() == 0}">Este apiario todavía no tiene colmenas. Agrega la primera con el botón Nueva colmena.</p>
                     <div class="leyenda">
                         <span><i class="dot sana"></i> Sana · <b th:text="${r.sanas()}">12</b></span>
                         <span><i class="dot revisar"></i> Revisar · <b th:text="${r.revisar()}">3</b></span>
@@ -56,7 +60,7 @@
 
             <div class="card">
                 <h2>Lo último en <span th:text="${apiario.nombre}">La Esperanza</span></h2>
-                <p class="vacio" th:if="${#lists.isEmpty(eventos)}">Aún no hay revisiones ni cosechas.</p>
+                <p class="vacio" th:if="${#lists.isEmpty(eventos)}">Aún no hay revisiones ni cosechas. Empieza con el botón Registrar revisión.</p>
                 <div class="timeline">
                     <div class="evento" th:each="e : ${eventos}">
                         <span class="dot" style="margin-top:8px"></span>

@@ -6,11 +6,14 @@
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
             <div th:replace="~{fragments/layout :: avisos}"></div>
             <div class="page-head">
                 <div>
-                    <div class="eyebrow">Tus lugares de origen</div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li aria-current="page">Apiarios</li>
+                    </ol></nav>
                     <h1>Apiarios</h1>
                     <p>Cada apiario, una misma forma de cuidar la miel.</p>
                 </div>
@@ -28,7 +31,11 @@
                     <div class="valor"><span th:text="${l.kilosTotal().stripTrailingZeros().toPlainString()}">467</span> kg</div></div>
             </div>
 
-            <div class="card vacio" th:if="${#lists.isEmpty(l.tarjetas())}">Todavía no hay apiarios registrados.</div>
+            <div class="card vacio" th:if="${#lists.isEmpty(l.tarjetas())}">
+                <strong>Aún no hay apiarios</strong>
+                <span th:if="${esAdmin}">Crea el primero con el botón Nuevo apiario.</span>
+                <span th:unless="${esAdmin}">Pídele al administrador que te asigne tu apiario.</span>
+            </div>
 
             <div class="grid g2">
                 <div class="card" th:each="t : ${l.tarjetas()}">
@@ -41,11 +48,11 @@
                     </div>
                     <p class="muted"><span th:text="${t.sanas()}">12</span> sanas · <span th:text="${t.atencion()}">4</span> atención · <span th:text="${t.sinRevisar()}">2</span> sin revisar</p>
                     <div class="acciones">
-                        <a class="btn btn-primario" th:href="@{/apiarios/{id}(id=${t.apiario().id})}">Ver apiario →</a>
-                        <a class="btn" th:if="${esAdmin}" th:href="@{/apiarios/editar/{id}(id=${t.apiario().id})}">Editar</a>
+                        <a class="btn btn-primario" th:href="@{/apiarios/{id}(id=${t.apiario().id})}" th:aria-label="'Ver el apiario ' + ${t.apiario().nombre}">Ver apiario →</a>
+                        <a class="btn" th:if="${esAdmin}" th:href="@{/apiarios/editar/{id}(id=${t.apiario().id})}" th:aria-label="'Editar el apiario ' + ${t.apiario().nombre}">Editar</a>
                         <form th:if="${esAdmin}" th:action="@{/apiarios/eliminar/{id}(id=${t.apiario().id})}" method="post"
                               onsubmit="return confirm('¿Eliminar este apiario?')">
-                            <button type="submit" class="btn btn-peligro">Eliminar</button>
+                            <button type="submit" class="btn btn-peligro" th:aria-label="'Eliminar el apiario ' + ${t.apiario().nombre}">Eliminar</button>
                         </form>
                     </div>
                 </div>

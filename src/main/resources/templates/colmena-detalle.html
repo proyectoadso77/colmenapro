@@ -1,18 +1,21 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head(${colmena.codigo})}"></head>
+<head th:replace="~{fragments/layout :: head('Colmena ' + ${colmena.codigo})}"></head>
 <body>
 <div class="app">
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
             <div th:replace="~{fragments/layout :: avisos}"></div>
             <div class="page-head">
                 <div>
-                    <div class="eyebrow"><a th:href="@{/apiarios}">Apiarios</a> /
-                        <a th:href="@{/apiarios/{id}(id=${colmena.apiario.id})}" th:text="${colmena.apiario.nombre}">La Esperanza</a> /
-                        <span th:text="${colmena.codigo}">C-08</span></div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li><a th:href="@{/apiarios}">Apiarios</a></li>
+                        <li><a th:href="@{/apiarios/{id}(id=${colmena.apiario.id})}" th:text="${colmena.apiario.nombre}">La Esperanza</a></li>
+                        <li aria-current="page" th:text="${colmena.codigo}">C-08</li>
+                    </ol></nav>
                     <h1>Colmena <span th:text="${colmena.codigo}">C-08</span></h1>
                     <p>Una historia de cuidado, revisión tras revisión.</p>
                 </div>
@@ -37,7 +40,7 @@
             <div class="grid g-panel">
                 <div class="card">
                     <h2>El cuidado queda registrado</h2>
-                    <p class="vacio" th:if="${#lists.isEmpty(revisiones)}">Esta colmena todavía no tiene revisiones.</p>
+                    <p class="vacio" th:if="${#lists.isEmpty(revisiones)}">Esta colmena todavía no tiene revisiones. Registra la primera con el botón Registrar revisión.</p>
                     <div class="timeline">
                         <div class="evento" th:each="v : ${revisiones}">
                             <span class="dot" th:classappend="${v.claseEstado}" style="margin-top:8px"></span>
@@ -61,7 +64,7 @@
                         <a class="btn btn-mini" th:href="@{/colmenas/editar/{id}(id=${colmena.id})}">Editar colmena</a>
                         <form th:action="@{/colmenas/eliminar/{id}(id=${colmena.id})}" method="post"
                               onsubmit="return confirm('¿Eliminar esta colmena?')">
-                            <button type="submit" class="btn btn-mini btn-peligro">Eliminar</button>
+                            <button type="submit" class="btn btn-mini btn-peligro">Eliminar colmena</button>
                         </form>
                     </div>
                 </div>
@@ -69,9 +72,10 @@
 
             <div class="card">
                 <h2>Producción de esta colmena</h2>
-                <p class="vacio" th:if="${#lists.isEmpty(cosechas)}">Todavía no hay cosechas de esta colmena.</p>
-                <table class="tabla" th:unless="${#lists.isEmpty(cosechas)}">
-                    <thead><tr><th>Código</th><th>Fecha</th><th>Peso</th><th>Lote</th></tr></thead>
+                <p class="vacio" th:if="${#lists.isEmpty(cosechas)}">Todavía no hay cosechas de esta colmena. Usa el botón Registrar cosecha cuando saques miel.</p>
+                <div class="tabla-scroll" role="region" tabindex="0" aria-label="Cosechas de esta colmena" th:unless="${#lists.isEmpty(cosechas)}">
+                <table class="tabla">
+                    <thead><tr><th scope="col">Código</th><th scope="col">Fecha</th><th scope="col">Peso</th><th scope="col">Lote</th></tr></thead>
                     <tbody>
                     <tr th:each="c : ${cosechas}">
                         <td th:text="${c.codigo}">COS-024</td>
@@ -82,6 +86,7 @@
                     </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </main>
     </div>

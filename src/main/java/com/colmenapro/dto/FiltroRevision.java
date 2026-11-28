@@ -28,7 +28,10 @@ public class FiltroRevision {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate hasta;
 
-    /** true si el usuario escribió al menos un criterio. */
+    /**
+     * @return true si el usuario escribió al menos un criterio; si es false se
+     *         muestran las últimas 30 revisiones
+     */
     public boolean isActivo() {
         return apiario != null || colmena != null || (estado != null && !estado.isBlank()) || desde != null
                 || hasta != null;

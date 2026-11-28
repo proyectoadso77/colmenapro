@@ -6,43 +6,58 @@
     <aside th:replace="~{fragments/layout :: sidebar(${activo})}"></aside>
     <div class="main">
         <header th:replace="~{fragments/layout :: topbar}"></header>
-        <main class="content">
+        <main class="content" id="contenido">
+            <div th:replace="~{fragments/layout :: avisos}"></div>
             <div class="page-head">
                 <div>
-                    <div class="eyebrow">Cosechas / Nueva</div>
+                    <nav class="migas" aria-label="Ruta de navegación"><ol>
+                        <li><a th:href="@{/panel}">Panel</a></li>
+                        <li><a th:href="@{/cosechas}">Cosechas</a></li>
+                        <li aria-current="page">Registrar</li>
+                    </ol></nav>
                     <h1>Registrar cosecha</h1>
                     <p>Anota lo que dio tu colmena. Después podrás crear su lote con QR.</p>
                 </div>
             </div>
-            <form class="card" th:action="@{/cosechas/guardar}" th:object="${cosecha}" method="post">
+            <form class="card" th:action="@{/cosechas/guardar}" th:object="${cosecha}" method="post" novalidate>
+                <p th:replace="~{fragments/layout :: nota-obligatorio}"></p>
                 <input type="hidden" th:field="*{id}">
                 <div class="form-grid">
                     <div class="campo">
-                        <label for="colmena">Colmena</label>
-                        <select id="colmena" th:field="*{colmena.id}">
+                        <label for="colmena">Colmena <span class="req" aria-hidden="true">*</span></label>
+                        <select id="colmena" th:field="*{colmena.id}" required th:classappend="${#fields.hasErrors('colmena')} ? 'con-error'"
+                                th:aria-invalid="${#fields.hasErrors('colmena')} ? 'true'" th:aria-describedby="${#fields.hasErrors('colmena')} ? 'colmena-error'">
                             <option value="">Selecciona una colmena…</option>
                             <option th:each="c : ${colmenas}" th:value="${c.id}" th:text="${c.apiario.nombre} + ' · ' + ${c.codigo}">La Esperanza · C-08</option>
                         </select>
-                        <span class="error-campo" th:if="${#fields.hasErrors('colmena')}" th:errors="*{colmena}"></span>
+                        <span class="error-campo" id="colmena-error" th:if="${#fields.hasErrors('colmena')}" th:errors="*{colmena}"></span>
                     </div>
                     <div class="campo">
-                        <label for="fecha">Fecha de cosecha</label>
-                        <input type="date" id="fecha" th:field="*{fecha}">
-                        <span class="error-campo" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></span>
+                        <label for="fecha">Fecha de cosecha <span class="req" aria-hidden="true">*</span></label>
+                        <input type="date" id="fecha" th:field="*{fecha}" required th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('fecha')} ? 'true'" th:aria-describedby="${#fields.hasErrors('fecha')} ? 'fecha-error'">
+                        <span class="error-campo" id="fecha-error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></span>
                     </div>
                     <div class="campo">
-                        <label for="pesoKg">Peso (kg)</label>
-                        <input type="number" step="0.1" min="0.1" id="pesoKg" th:field="*{pesoKg}">
-                        <span class="error-campo" th:if="${#fields.hasErrors('pesoKg')}" th:errors="*{pesoKg}"></span>
+                        <label for="pesoKg">Peso (kg) <span class="req" aria-hidden="true">*</span></label>
+                        <input type="number" step="0.1" min="0.1" max="5000" id="pesoKg" th:field="*{pesoKg}" required th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('pesoKg')} ? 'true'"
+                               th:aria-describedby="'pesoKg-ayuda' + (${#fields.hasErrors('pesoKg')} ? ' pesoKg-error' : '')">
+                        <small class="ayuda" id="pesoKg-ayuda">Peso neto de la miel, sin envases. Usa punto o coma para decimales.</small>
+                        <span class="error-campo" id="pesoKg-error" th:if="${#fields.hasErrors('pesoKg')}" th:errors="*{pesoKg}"></span>
                     </div>
                     <div class="campo">
                         <label for="humedad">Humedad (%)</label>
-                        <input type="number" step="0.1" id="humedad" th:field="*{humedad}">
-                        <span class="error-campo" th:if="${#fields.hasErrors('humedad')}" th:errors="*{humedad}"></span>
+                        <input type="number" step="0.1" min="0" max="100" id="humedad" th:field="*{humedad}" th:errorclass="con-error"
+                               th:aria-invalid="${#fields.hasErrors('humedad')} ? 'true'"
+                               th:aria-describedby="'humedad-ayuda' + (${#fields.hasErrors('humedad')} ? ' humedad-error' : '')">
+                        <small class="ayuda" id="humedad-ayuda">Medida con refractómetro. Con más de 20 % la miel puede fermentarse.</small>
+                        <span class="error-campo" id="humedad-error" th:if="${#fields.hasErrors('humedad')}" th:errors="*{humedad}"></span>
                     </div>
                     <div class="campo ancho">
                         <label for="tipoMiel">Tipo de miel</label>
-                        <input type="text" id="tipoMiel" th:field="*{tipoMiel}" placeholder="Multifloral">
+                        <input type="text" id="tipoMiel" th:field="*{tipoMiel}" placeholder="Multifloral" aria-describedby="tipoMiel-ayuda">
+                        <small class="ayuda" id="tipoMiel-ayuda">Según la flor principal. Ej.: multifloral, de café, de cítricos.</small>
                     </div>
                     <div class="campo ancho">
                         <label for="observaciones">Observaciones</label>

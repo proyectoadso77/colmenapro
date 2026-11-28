@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Origen de tu miel')}"></head>
+<head th:replace="~{fragments/layout :: head(${lote != null} ? 'Origen del lote ' + ${lote.codigo} : 'Lote no encontrado')}"></head>
 <body>
-<div class="origen-pagina">
-    <a class="brand" th:href="@{/}" style="margin-bottom:18px"><img class="brand-logo" th:src="@{/img/logo.png}" alt="ColmenaPro"><span class="brand-name">ColmenaPro</span></a>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<main class="origen-pagina" id="contenido">
+    <a class="brand" th:href="@{/}" style="margin-bottom:18px"><img class="brand-logo" th:src="@{/img/logo.png}" alt=""><span class="brand-name">ColmenaPro</span></a>
 
     <div class="card vacio" th:if="${lote == null}">
-        <h2>No encontramos este lote</h2>
+        <h1>No encontramos este lote</h1>
         <p>Revisa que el código de la etiqueta esté completo.</p>
     </div>
 
@@ -42,6 +43,6 @@
             <p class="muted" style="font-size:13px;margin-bottom:0">Origen registrado por la apicultora. El sello no equivale a una certificación sanitaria.</p>
         </div>
     </div>
-</div>
+</main>
 </body>
 </html>

@@ -1,0 +1,46 @@
+/* =========================================================
+   ColmenaPro · Página pública de planes y precios (templates/precios.html)
+   Se carga después de style.css, inicio.css y planes.css: reutiliza el
+   menú, el pie, los botones, .ini-eyebrow, .ini-cabecera, el acordeón
+   .ini-faq y las tarjetas de planes. Aquí solo va lo propio de esta
+   página (prefijo "pre-").
+   ========================================================= */
+
+.pre-oculto { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ini-menu a[aria-current="page"] { color: var(--brown); text-decoration: underline; text-decoration-color: var(--honey); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+
+/* ---------- Encabezado ---------- */
+.pre-encabezado { max-width: var(--ini-ancho); margin: 0 auto; padding: 72px 24px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.pre-encabezado h1 { font-size: clamp(36px, 5vw, 60px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 18px; }
+.pre-encabezado .ini-lead { max-width: 600px; }
+
+/* ---------- Contenedor de las tarjetas (las tarjetas están en planes.css) ---------- */
+.pre-planes-caja { max-width: var(--ini-ancho); margin: 0 auto; padding: 0 24px 40px; }
+
+/* ---------- Tabla comparativa ---------- */
+.pre-comparar { border-top: 1px dashed var(--sand); }
+.pre-tabla-caja { overflow-x: auto; background: var(--card); border: 1px solid var(--sand); border-radius: 18px; }
+.pre-tabla-caja:focus-visible { outline: 3px solid var(--honey); outline-offset: 3px; }
+.pre-tabla { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; }
+.pre-tabla th, .pre-tabla td { padding: 14px 16px; border-bottom: 1px solid var(--sand); text-align: center; }
+.pre-tabla tbody tr:last-child th, .pre-tabla tbody tr:last-child td { border-bottom: 0; }
+.pre-tabla thead th { font-family: 'Space Grotesk', sans-serif; font-size: 17px; color: var(--brown); padding-top: 20px; }
+.pre-tabla tbody th { text-align: left; font-weight: 500; color: var(--ink); }
+.pre-tabla th:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); min-width: 170px; }
+.pre-tabla .pre-col-destacada { background: var(--honey-soft); font-weight: 600; }
+.pre-si { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 24px; clip-path: var(--ini-hex); background: var(--sana); color: #fff; font-weight: 700; font-size: 14px; }
+.pre-no { color: #6F675E; font-size: 17px; }
+.pre-deslizar { display: none; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+
+/* ---------- Preguntas ---------- */
+.pre-comparar + .ini-faq { padding-top: 40px; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 760px) {
+  .pre-encabezado { padding: 44px 16px 0; }
+  .pre-planes-caja { padding: 0 16px 24px; }
+  .pre-deslizar { display: block; }
+  .pre-tabla { font-size: 14px; }
+  .pre-tabla th, .pre-tabla td { padding: 12px 10px; }
+  .pre-tabla th:first-child { min-width: 132px; box-shadow: 6px 0 8px -6px rgba(43, 33, 24, .18); }
+}

@@ -3,12 +3,6 @@ package com.colmenapro.controller;
 import java.io.IOException;
 import java.util.List;
 
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.Font;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.xssf.usermodel.XSSFSheet;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -25,8 +19,8 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.colmenapro.domain.Cosecha;
 import com.colmenapro.domain.Lote;
+import com.colmenapro.service.ExcelLotesService;
 import com.colmenapro.service.ICosechaService;
 import com.colmenapro.service.ILoteService;
 import com.colmenapro.service.NegocioException;
@@ -34,6 +28,10 @@ import com.colmenapro.service.QrService;
 
 import jakarta.servlet.http.HttpServletResponse;
 
+/**
+ * Páginas de lotes (/lotes): lista, ficha, creación desde una cosecha, imagen del
+ * código QR y descarga en Excel.
+ */
 @Controller
 @RequestMapping("/lotes")
 public class LoteController {
@@ -47,9 +45,18 @@ public class LoteController {
     @Autowired
     private QrService qrService;
 
+    @Autowired
+    private ExcelLotesService excelLotesService;
+
     @Value("${colmenapro.url-publica:}")
     private String urlPublica;
 
+    /**
+     * Lista de lotes y de cosechas que todavía no tienen lote.
+     *
+     * @param model modelo de la vista
+     * @return la vista lotes.html
+     */
     @GetMapping
     public String lista(Model model) {
         model.addAttribute("lotes", loteService.listar());
@@ -59,62 +66,27 @@ public class LoteController {
     }
 
     /**
-     * Exporta a Excel (.xlsx) los lotes que el usuario puede ver. Usa Apache POI:
-     * XSSFWorkbook es el libro, XSSFSheet la hoja y Row cada fila. El archivo se
-     * escribe directo en la respuesta (HttpServletResponse) para que el navegador
-     * lo descargue.
+     * Exporta a Excel (.xlsx) los lotes que el usuario puede ver. El libro lo arma
+     * ExcelLotesService con Apache POI y se escribe directo en la respuesta
+     * (HttpServletResponse) para que el navegador lo descargue.
      */
     @GetMapping("/excel")
     public void exportarExcel(HttpServletResponse response) throws IOException {
-        List<Lote> lotes = loteService.listar();
+        List<Lote> lotes = loteService.listar();   // respeta el apiario asignado al usuario
 
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        response.setHeader("Content-Disposition", "attachment; filename=lotes_colmenapro.xlsx");
+        response.setHeader("Content-Disposition", "attachment; filename=" + excelLotesService.nombreArchivo());
 
-        try (XSSFWorkbook libro = new XSSFWorkbook()) {
-            XSSFSheet hoja = libro.createSheet("Lotes");
-
-            // Estilo en negrilla para los títulos
-            CellStyle estiloTitulo = libro.createCellStyle();
-            Font negrilla = libro.createFont();
-            negrilla.setBold(true);
-            estiloTitulo.setFont(negrilla);
-
-            String[] titulos = { "Lote", "Fecha creación", "Cosecha", "Fecha cosecha", "Apiario", "Colmena",
-                    "Tipo de miel", "Kg cosecha", "Frascos", "Gramos por frasco", "Kg envasados", "Estado" };
-            Row filaTitulos = hoja.createRow(0);
-            for (int i = 0; i < titulos.length; i++) {
-                Cell celda = filaTitulos.createCell(i);
-                celda.setCellValue(titulos[i]);
-                celda.setCellStyle(estiloTitulo);
-            }
-
-            int numeroFila = 1;
-            for (Lote l : lotes) {
-                Cosecha c = l.getCosecha();
-                Row fila = hoja.createRow(numeroFila++);
-                fila.createCell(0).setCellValue(l.getCodigo());
-                fila.createCell(1).setCellValue(l.getFechaCreacion() == null ? "" : l.getFechaCreacion().toString());
-                fila.createCell(2).setCellValue(c.getCodigo());
-                fila.createCell(3).setCellValue(c.getFecha().toString());
-                fila.createCell(4).setCellValue(c.getApiario().getNombre());
-                fila.createCell(5).setCellValue(c.getColmena().getCodigo());
-                fila.createCell(6).setCellValue(c.getTipoMiel() == null ? "" : c.getTipoMiel());
-                fila.createCell(7).setCellValue(c.getPesoKg().doubleValue());
-                fila.createCell(8).setCellValue(l.getFrascos());
-                fila.createCell(9).setCellValue(l.getGramosPorFrasco());
-                fila.createCell(10).setCellValue(l.getFrascos() * l.getGramosPorFrasco() / 1000.0);
-                fila.createCell(11).setCellValue(l.getEstado());
-            }
-
-            for (int i = 0; i < titulos.length; i++) {
-                hoja.autoSizeColumn(i);
-            }
-
-            libro.write(response.getOutputStream());
-        }
+        excelLotesService.escribir(lotes, response.getOutputStream());
     }
 
+    /**
+     * Ficha de un lote con su código QR.
+     *
+     * @param id    id del lote
+     * @param model modelo de la vista
+     * @return la vista lote-detalle.html, o la lista si el lote no existe
+     */
     @GetMapping("/{id}")
     public String detalle(@PathVariable Integer id, Model model) {
         Lote lote = loteService.buscar(id);
@@ -128,6 +100,15 @@ public class LoteController {
         return "lote-detalle";
     }
 
+    /**
+     * Crea el lote de una cosecha.
+     *
+     * @param cosechaId id de la cosecha
+     * @param frascos   cuántos frascos se llenaron
+     * @param gramos    gramos de miel en cada frasco
+     * @param aviso     mensaje de éxito o de error
+     * @return redirección a la ficha del lote creado, o a la lista si hubo un error
+     */
     @PostMapping("/crear")
     public String crear(@RequestParam Integer cosechaId, @RequestParam Integer frascos,
             @RequestParam Integer gramos, RedirectAttributes aviso) {
@@ -141,6 +122,13 @@ public class LoteController {
         }
     }
 
+    /**
+     * Imagen PNG del código QR del lote. El QR lleva a la página pública de origen.
+     *
+     * @param id id del lote
+     * @return los bytes de la imagen PNG
+     * @throws ResponseStatusException 404 si el lote no existe
+     */
     @GetMapping(value = "/{id}/qr.png", produces = MediaType.IMAGE_PNG_VALUE)
     @ResponseBody
     public byte[] qr(@PathVariable Integer id) {

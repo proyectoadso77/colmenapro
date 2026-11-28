@@ -1,67 +1,339 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Tu apiario, en equilibrio')}"></head>
-<body>
-<div class="sitio-nav">
-    <a class="brand" th:href="@{/}"><img class="brand-logo" th:src="@{/img/logo.png}" alt="ColmenaPro"><span class="brand-name">ColmenaPro</span></a>
-    <nav>
-        <a href="#modulos">Módulos</a>
-        <a href="#trazabilidad">Trazabilidad</a>
-        <a class="btn btn-primario" th:if="${usuario == null}" th:href="@{/login}">Iniciar sesión</a>
-        <a class="btn btn-primario" th:if="${usuario != null}" th:href="@{/panel}">Ir a mi panel</a>
-    </nav>
-</div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ColmenaPro · Tu campo, en equilibrio</title>
+    <meta name="description" content="ColmenaPro: software web para apicultores pequeños y medianos de Colombia. Control de colmenas, cosechas y trazabilidad de la miel con código QR.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/img/favicon.png}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <link rel="stylesheet" th:href="@{/css/planes.css}">
+</head>
+<!-- Correo del botón "Contáctanos". Mientras esté vacío, el botón no se muestra. -->
+<body class="ini" th:with="correoContacto=''">
 
-<section class="hero">
-    <div>
-        <div class="eyebrow">Software para apicultores colombianos</div>
-        <h1>Tu apiario, en equilibrio.</h1>
-        <p class="lead">Lleva tus colmenas, tus cosechas y el origen de cada lote de miel en un solo lugar, claro y sencillo.</p>
-        <div class="acciones" style="margin-top:22px">
-            <a class="btn btn-primario" th:href="${usuario == null} ? @{/login} : @{/panel}">Entrar a mi apiario →</a>
-            <a class="btn" href="#modulos">Ver cómo funciona</a>
+<a class="ini-saltar" href="#contenido">Saltar al contenido</a>
+
+<!-- ============ MENÚ ============ -->
+<header class="ini-nav">
+    <div class="ini-nav-in">
+        <a class="brand" th:href="@{/}"><img class="brand-logo" th:src="@{/img/logo.png}" alt=""><span class="brand-name">ColmenaPro</span></a>
+        <input type="checkbox" id="ini-menu" class="ini-menu-check">
+        <label for="ini-menu" class="ini-menu-btn" aria-label="Abrir menú"><span></span></label>
+        <nav class="ini-menu" aria-label="Secciones">
+            <a href="#modulos">Módulos</a>
+            <a href="#trazabilidad">Trazabilidad</a>
+            <a href="#como-funciona">Cómo funciona</a>
+            <a href="#preguntas">Preguntas</a>
+            <a href="#planes">Planes</a>
+            <a class="btn" th:if="${usuario == null}" th:href="@{/registro}">Registrarse</a>
+            <a class="btn btn-primario" th:if="${usuario == null}" th:href="@{/login}">Ingresar</a>
+            <a class="btn btn-primario" th:if="${usuario != null}" th:href="@{/panel}">Ir al panel</a>
+        </nav>
+    </div>
+</header>
+
+<main id="contenido">
+
+<!-- ============ PORTADA ============ -->
+<section class="ini-portada">
+    <div class="ini-portada-texto">
+        <div class="ini-eyebrow">Software para apicultores de Colombia</div>
+        <h1>Tu campo, <span>en equilibrio.</span></h1>
+        <p class="ini-lead">Registra tus colmenas, controla tus cosechas y demuestra el origen de cada frasco de miel.</p>
+        <div class="ini-acciones">
+            <a class="btn btn-primario" th:if="${usuario == null}" th:href="@{/login}">Ingresar →</a>
+            <a class="btn btn-primario" th:if="${usuario != null}" th:href="@{/panel}">Ir al panel →</a>
         </div>
     </div>
-    <div class="mock">
-        <div class="panal" style="padding:6px 0">
-            <div class="hex-fila"><span class="hex sana">C-01</span><span class="hex sana">C-02</span><span class="hex revisar">C-03</span><span class="hex sana">C-04</span></div>
-            <div class="hex-fila"><span class="hex sana">C-05</span><span class="hex riesgo">C-07</span><span class="hex sana">C-08</span><span class="hex sinrev">C-15</span></div>
+
+    <div class="ini-portada-visual" aria-hidden="true">
+        <div class="ini-maqueta">
+            <div class="ini-maqueta-barra"><i></i><i></i><i></i><span>Panel · La Esperanza</span></div>
+            <div class="ini-maqueta-kpis">
+                <div><small>Colmenas</small><strong>12</strong></div>
+                <div><small>Sanas</small><strong class="verde">8</strong></div>
+                <div><small>En riesgo</small><strong class="rojo">1</strong></div>
+            </div>
+            <div class="panal ini-panal">
+                <div class="hex-fila"><span class="hex sana">C-01</span><span class="hex sana">C-02</span><span class="hex revisar">C-03</span><span class="hex sana">C-04</span></div>
+                <div class="hex-fila"><span class="hex sana">C-05</span><span class="hex riesgo">C-07</span><span class="hex sana">C-08</span><span class="hex sinrev">C-15</span></div>
+                <div class="hex-fila"><span class="hex sana">C-09</span><span class="hex sana">C-10</span><span class="hex revisar">C-11</span><span class="hex sana">C-12</span></div>
+            </div>
+            <div class="leyenda">
+                <span><i class="dot sana"></i> Sana</span><span><i class="dot revisar"></i> Revisar</span>
+                <span><i class="dot riesgo"></i> En riesgo</span><span><i class="dot sinrev"></i> Sin revisar</span>
+            </div>
         </div>
-        <div class="leyenda" style="justify-content:center">
-            <span><i class="dot sana"></i> Sana</span><span><i class="dot revisar"></i> Revisar</span>
-            <span><i class="dot riesgo"></i> En riesgo</span><span><i class="dot sinrev"></i> Sin revisar</span>
+        <div class="ini-ficha-flotante">
+            <svg class="ini-qr-mini" viewBox="0 0 21 21"><use href="#qr"/></svg>
+            <div><small>Lote</small><strong>M-2026-023</strong><span>340 frascos · 500 g</span></div>
         </div>
     </div>
 </section>
 
-<section class="franja">
-    <div><h3>Ve todo de un vistazo</h3><p>El estado de cada colmena en un mapa de panal.</p></div>
-    <div><h3>Cosecha con origen</h3><p>Cada lote de miel con su código QR.</p></div>
-    <div><h3>Hecho para ti</h3><p>Sencillo, en español y pensado para el campo.</p></div>
-</section>
-
-<section class="seccion" id="modulos">
-    <h2>Todo lo que necesitas para cuidar tu miel</h2>
-    <p class="muted">Seis módulos que trabajan juntos.</p>
-    <div class="grid g3" style="margin-top:22px">
-        <div class="card"><h3>Panel de colmenas</h3><p class="muted">Indicadores y mapa con el estado de cada colmena.</p></div>
-        <div class="card"><h3>Apiarios</h3><p class="muted">Tus lugares de origen, con su ubicación y responsable.</p></div>
-        <div class="card"><h3>Revisiones</h3><p class="muted">Historial de reina, plagas y tratamientos.</p></div>
-        <div class="card"><h3>Cosechas</h3><p class="muted">Kilos por colmena y por fecha.</p></div>
-        <div class="card"><h3>Lotes con QR</h3><p class="muted">Trazabilidad del apiario al frasco.</p></div>
-        <div class="card"><h3>Ventas y costos</h3><p class="muted">Próximamente: inventario, clientes y costos.</p></div>
+<!-- ============ EL PROBLEMA ============ -->
+<section class="ini-seccion ini-problema">
+    <div class="ini-cabecera">
+        <div class="ini-eyebrow">El día a día del apicultor</div>
+        <h2>El cuaderno se moja, la memoria falla y el comprador desconfía.</h2>
+    </div>
+    <div class="ini-tres">
+        <article class="ini-tarjeta">
+            <span class="ini-hexnum">1</span>
+            <h3>Revisiones que se pierden</h3>
+            <p>Lo que viste en la colmena queda en una hoja suelta, o no queda en ningún lado. A la siguiente visita ya no recuerdas si la reina estaba o si había varroa.</p>
+        </article>
+        <article class="ini-tarjeta">
+            <span class="ini-hexnum">2</span>
+            <h3>Cosechas sin números</h3>
+            <p>Sabes cuánto sacaste en total, pero no qué colmena rinde más ni cuál necesita atención antes de la próxima floración.</p>
+        </article>
+        <article class="ini-tarjeta">
+            <span class="ini-hexnum">3</span>
+            <h3>Miel sin historia</h3>
+            <p>Tu miel es buena, pero quien la compra no tiene cómo comprobar de dónde viene.</p>
+        </article>
     </div>
 </section>
 
-<section class="seccion" id="trazabilidad" style="background:var(--card)">
-    <h2>Una miel con origen que se puede comprobar</h2>
-    <p class="muted" style="max-width:640px">Colmena → cosecha → lote → QR. Quien compra escanea el código y conoce de dónde viene la miel.</p>
+<!-- ============ MÓDULOS ============ -->
+<section class="ini-seccion ini-modulos" id="modulos">
+    <div class="ini-cabecera">
+        <div class="ini-eyebrow">Módulos</div>
+        <h2>Tres módulos, un solo apiario ordenado.</h2>
+        <p>Cada módulo alimenta al siguiente: lo que registras en la colmena llega hasta la etiqueta del frasco.</p>
+    </div>
+    <div class="ini-modulos-grid">
+        <article class="ini-modulo">
+            <div class="ini-modulo-vista" aria-hidden="true">
+                <div class="ini-mini-panal">
+                    <i class="sana"></i><i class="sana"></i><i class="revisar"></i><i class="sana"></i><i class="riesgo"></i><i class="sana"></i><i class="sinrev"></i>
+                </div>
+            </div>
+            <div class="ini-modulo-texto">
+                <h3>Control de colmenas</h3>
+                <p>Un panel en forma de panal te muestra el estado de cada colmena con un color. Anota cada revisión: reina, cría, reservas, plagas y tratamientos.</p>
+                <ul class="ini-lista">
+                    <li>Estado: sana, revisar, en riesgo o sin revisar</li>
+                    <li>Historial de revisiones por colmena</li>
+                    <li>Alertas de colmenas que necesitan visita</li>
+                </ul>
+            </div>
+        </article>
+        <article class="ini-modulo">
+            <div class="ini-modulo-vista" aria-hidden="true">
+                <div class="ini-mini-barras"><i style="height:45%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:92%"></i><i style="height:62%"></i></div>
+            </div>
+            <div class="ini-modulo-texto">
+                <h3>Cosechas y trazabilidad</h3>
+                <p>Registra los kilos y la humedad de cada cosecha por colmena. Agrupa la miel en lotes y genera el código QR que va en el frasco.</p>
+                <ul class="ini-lista">
+                    <li>Kilos por colmena y por fecha</li>
+                    <li>Lotes con número de frascos y presentación</li>
+                    <li>Código QR y exportación a Excel</li>
+                </ul>
+            </div>
+        </article>
+        <article class="ini-modulo ini-modulo-pronto">
+            <div class="ini-modulo-vista" aria-hidden="true">
+                <div class="ini-mini-recibo"><i></i><i></i><i></i><b></b></div>
+            </div>
+            <div class="ini-modulo-texto">
+                <h3>Gestión comercial</h3>
+                <p>El siguiente paso: llevar las cuentas de tu miel una vez sale del apiario.</p>
+                <ul class="ini-lista">
+                    <li>Ventas e inventario de frascos</li>
+                    <li>Clientes</li>
+                    <li>Costos de producción</li>
+                </ul>
+            </div>
+        </article>
+    </div>
 </section>
 
-<section class="cta">
-    <h2>Empieza a cuidar tu apiario con claridad</h2>
-    <a class="btn btn-primario" th:href="${usuario == null} ? @{/login} : @{/panel}">Iniciar sesión →</a>
+<!-- ============ TRAZABILIDAD QR ============ -->
+<section class="ini-qr" id="trazabilidad">
+    <div class="ini-qr-in">
+        <div class="ini-qr-texto">
+            <div class="ini-eyebrow">Lo que nos diferencia</div>
+            <h2>Cada frasco cuenta su historia.</h2>
+            <p class="ini-lead">Cada lote de miel tiene su propio código QR. Quien compra lo escanea con el celular y ve el origen de cada frasco de miel.</p>
+
+            <ol class="ini-cadena">
+                <li><span>Colmena</span><small>donde nace la miel</small></li>
+                <li><span>Cosecha</span><small>fecha, kilos y humedad</small></li>
+                <li><span>Lote</span><small>frascos y presentación</small></li>
+                <li><span>QR</span><small>en la etiqueta</small></li>
+                <li><span>Comprador</span><small>ve el origen</small></li>
+            </ol>
+
+            <div class="ini-acciones">
+                <a class="btn btn-primario" th:if="${loteEjemplo != null}" th:href="@{/origen/{codigo}(codigo=${loteEjemplo})}" target="_blank" rel="noopener">Ver un ejemplo real ↗</a>
+            </div>
+            <p class="ini-nota">Origen registrado por el apicultor; no es una certificación sanitaria.</p>
+        </div>
+
+        <div class="ini-celular" aria-hidden="true">
+            <div class="ini-celular-pantalla">
+                <div class="ini-celular-cab">
+                    <small>Conoce el origen de tu miel</small>
+                    <strong>Miel de La Esperanza</strong>
+                    <span>Rionegro, Antioquia</span>
+                    <em>✓ Origen registrado</em>
+                </div>
+                <dl class="ini-celular-datos">
+                    <div><dt>Lote</dt><dd>M-2026-023</dd></div>
+                    <div><dt>Colmena</dt><dd>C-02</dd></div>
+                    <div><dt>Cosecha</dt><dd>16 nov 2026</dd></div>
+                    <div><dt>Floración</dt><dd>Multifloral andina</dd></div>
+                </dl>
+                <svg class="ini-qr-grande" viewBox="0 0 21 21"><use href="#qr"/></svg>
+            </div>
+        </div>
+    </div>
 </section>
-<div class="pie"><span>ColmenaPro · Proyecto SENA ADSO · Ficha 3319488</span><span>Origen registrado por el apicultor; no es una certificación sanitaria.</span></div>
+
+<!-- ============ CÓMO FUNCIONA ============ -->
+<section class="ini-seccion" id="como-funciona">
+    <div class="ini-cabecera">
+        <div class="ini-eyebrow">Cómo funciona</div>
+        <h2>De la colmena al frasco en cuatro pasos.</h2>
+    </div>
+    <ol class="ini-pasos">
+        <li>
+            <span class="ini-hexnum">1</span>
+            <h3>Registra tu apiario</h3>
+            <p>Su ubicación, altitud, floración y cada una de tus colmenas.</p>
+        </li>
+        <li>
+            <span class="ini-hexnum">2</span>
+            <h3>Anota cada revisión</h3>
+            <p>Reina, cría, plagas y tratamientos. El panal cambia de color solo.</p>
+        </li>
+        <li>
+            <span class="ini-hexnum">3</span>
+            <h3>Cosecha y crea el lote</h3>
+            <p>Kilos y humedad por colmena; luego agrupa la miel en un lote.</p>
+        </li>
+        <li>
+            <span class="ini-hexnum">4</span>
+            <h3>Imprime el QR</h3>
+            <p>Pégalo en tus frascos y vende con un origen que se puede comprobar.</p>
+        </li>
+    </ol>
+</section>
+
+<!-- ============ PARA QUIÉN ES ============ -->
+<section class="ini-seccion ini-quien">
+    <div class="ini-cabecera">
+        <div class="ini-eyebrow">Para quién es</div>
+        <h2>Pensado para apicultores pequeños y medianos.</h2>
+        <p>Dos perfiles, cada uno con lo que necesita ver.</p>
+    </div>
+    <div class="ini-perfiles">
+        <article class="ini-perfil">
+            <span class="ini-perfil-icono" aria-hidden="true"><i></i><i></i><i></i></span>
+            <h3>Administrador</h3>
+            <p>Ve y gestiona todos los apiarios: crea apiarios, asigna apicultores y compara el estado y las cosechas de cada lugar.</p>
+        </article>
+        <article class="ini-perfil">
+            <span class="ini-perfil-icono" aria-hidden="true"><i></i></span>
+            <h3>Apicultor</h3>
+            <p>Trabaja solo en su apiario: revisa sus colmenas, registra cosechas y crea los lotes de su miel.</p>
+        </article>
+    </div>
+</section>
+
+<!-- ============ PLANES (fragmento compartido con precios.html) ============ -->
+<section class="ini-seccion ini-planes" id="planes">
+    <div class="ini-cabecera">
+        <div class="ini-eyebrow">Planes y precios</div>
+        <h2>Planes para cada apiario</h2>
+    </div>
+    <div th:replace="~{fragments/planes :: planes}"></div>
+    <p class="ini-planes-mas"><a th:href="@{/precios}">Ver la comparación completa de planes →</a></p>
+</section>
+
+<!-- ============ PREGUNTAS FRECUENTES ============ -->
+<section class="ini-seccion ini-faq" id="preguntas">
+    <div class="ini-cabecera">
+        <div class="ini-eyebrow">Preguntas frecuentes</div>
+        <h2>Lo que nos suelen preguntar.</h2>
+    </div>
+    <div class="ini-faq-lista">
+        <details>
+            <summary>¿Cuánto cuesta?</summary>
+            <p>Es un proyecto académico del SENA; no se vende por ahora.</p>
+        </details>
+        <details>
+            <summary>¿Qué ve el comprador al escanear el QR?</summary>
+            <p>El apiario, la colmena, la fecha de cosecha y los datos del lote, sin iniciar sesión.</p>
+        </details>
+        <details>
+            <summary>¿El código QR es una certificación?</summary>
+            <p>No. Muestra el origen tal como lo registró el apicultor; no es una certificación sanitaria.</p>
+        </details>
+        <details>
+            <summary>¿Puedo manejar varios apiarios?</summary>
+            <p>Sí, con el perfil de administrador, que ve todos los apiarios. Cada apicultor trabaja solo en el apiario que tiene asignado.</p>
+        </details>
+    </div>
+</section>
+
+<!-- ============ LLAMADO FINAL ============ -->
+<section class="ini-final">
+    <div class="ini-final-in">
+        <h2>Empieza a cuidar tu apiario con claridad.</h2>
+        <div class="ini-acciones">
+            <a class="btn btn-primario" th:if="${usuario == null}" th:href="@{/login}">Ingresar →</a>
+            <a class="btn btn-primario" th:if="${usuario != null}" th:href="@{/panel}">Ir al panel →</a>
+            <a class="btn ini-btn-claro" th:if="${!#strings.isEmpty(correoContacto)}" th:href="'mailto:' + ${correoContacto}">Contáctanos</a>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<!-- ============ PIE DE PÁGINA ============ -->
+<footer class="ini-pie">
+    <div class="ini-pie-in">
+        <div class="ini-pie-marca">
+            <a class="brand" th:href="@{/}"><img class="brand-logo" th:src="@{/img/logo.png}" alt=""><span class="brand-name">ColmenaPro</span></a>
+            <p>Tu campo, en equilibrio.</p>
+        </div>
+        <nav class="ini-pie-enlaces" aria-label="Pie de página">
+            <a href="#modulos">Módulos</a>
+            <a href="#trazabilidad">Trazabilidad</a>
+            <a href="#como-funciona">Cómo funciona</a>
+            <a href="#preguntas">Preguntas</a>
+            <a href="#planes">Planes</a>
+            <a th:if="${usuario == null}" th:href="@{/login}">Ingresar</a>
+            <a th:if="${usuario != null}" th:href="@{/panel}">Ir al panel</a>
+            <a th:if="${!#strings.isEmpty(correoContacto)}" th:href="'mailto:' + ${correoContacto}">Contáctanos</a>
+        </nav>
+    </div>
+    <div class="ini-pie-legal">
+        <span>© <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> ColmenaPro</span>
+        <span>Origen registrado por el apicultor; no es una certificación sanitaria.</span>
+    </div>
+</footer>
+
+<!-- Dibujo decorativo de un código QR (no es un código real) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="qr" viewBox="0 0 21 21">
+        <path fill="currentColor" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h1v2H8zM10 1h2v1h-2zM9 3h2v2H9zM12 3h1v3h-1zM8 6h1v2H8zM10 6h1v1h-1zM0 8h2v1H0zM3 8h3v1H3zM7 9h3v1H7zM11 8h2v2h-2zM14 8h1v1h-1zM16 8h3v1h-3zM20 8h1v3h-1zM1 10h1v2H1zM4 10h2v2H4zM9 11h3v1H9zM13 10h2v2h-2zM17 10h2v1h-2zM8 12h1v2H8zM16 12h3v2h-3zM10 13h3v1h-3zM14 13h1v2h-1zM9 15h2v2H9zM12 15h1v1h-1zM8 18h3v1H8zM12 17h3v2h-3zM16 15h2v2h-2zM19 15h2v1h-2zM17 18h1v3h-1zM19 17h2v2h-2zM9 20h3v1H9zM14 20h2v1h-2zM20 20h1v1h-1z"/>
+    </symbol>
+</svg>
+
+<script>
+    // Cierra el menú en el celular al elegir una sección.
+    document.querySelectorAll('.ini-menu a').forEach(function (a) {
+        a.addEventListener('click', function () { document.getElementById('ini-menu').checked = false; });
+    });
+</script>
 </body>
 </html>
