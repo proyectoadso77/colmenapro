@@ -6,7 +6,7 @@ Software web para apicultores pequeños y medianos de Colombia. Reúne en un sol
 2. **Cosechas y trazabilidad:** registro de los kilos que da cada colmena y creación de lotes de miel con un código QR. Quien compra escanea el QR y ve de qué apiario y de qué cosecha viene su miel.
 3. **Gestión comercial (Etapa 3, pendiente):** ventas, inventario, clientes y costos.
 
-Proyecto SENA ADSO, ficha 3319488. Equipo: Ginna, Carlos David Betancourt Figueroa, Dumar Rondon, Freddy Pacheco.
+Proyecto SENA ADSO, ficha 3319488. Equipo: Carlos David Betancourt Figueroa, Dumar Rondon, Alexander Pacheco.
 
 ## Usuarios y apiarios
 
